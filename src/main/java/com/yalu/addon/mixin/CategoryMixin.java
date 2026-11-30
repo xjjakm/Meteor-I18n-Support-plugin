@@ -24,7 +24,6 @@ public abstract class CategoryMixin {
     @Inject(method = "<init>*", at = @At("RETURN"))
     public void onInit(CallbackInfo ci) {
         String originalName = NameCache.category((Category) (Object) this);
-        if (getMC() == null || getMC().getResourceManager() == null) return;
         TRANSLATOR.reload(getMC().getResourceManager());
         String key = "Category.Meteor." + TransUtil.baseFormat(originalName);
         String translated = TRANSLATOR.Translate(key, originalName);

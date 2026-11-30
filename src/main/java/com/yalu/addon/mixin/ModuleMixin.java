@@ -44,7 +44,6 @@ public abstract class ModuleMixin {
                 NameCache.group(group);
             }
         }
-        if (getMC() == null || getMC().getResourceManager() == null) return;
         TRANSLATOR.reload(getMC().getResourceManager());
         String PackageName = this.addon.name.replace(" ", "-");
         if (PackageName.equals("Meteor-Client")){

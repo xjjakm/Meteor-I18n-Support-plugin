@@ -24,7 +24,6 @@ public abstract class TabMixin {
     @Inject(method = "<init>*", at = @At("RETURN"))
     public void onInit(CallbackInfo ci) {
         String originalName = NameCache.tab((Tab) (Object) this);
-        if (getMC() == null || getMC().getResourceManager() == null) return;
         TRANSLATOR.reload(getMC().getResourceManager());
         String key = "Tab.Meteor." + TransUtil.baseFormat(originalName);
         String translated = TRANSLATOR.Translate(key, originalName);
