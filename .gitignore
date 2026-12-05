@@ -5,6 +5,10 @@ build/
 out/
 classes/
 
+# logs
+
+*.log
+
 # eclipse
 
 *.launch

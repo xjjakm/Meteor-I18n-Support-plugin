@@ -1104,11 +1104,7 @@
   "Gui.Meteor.z:_": "Z: ",
 
   "meteori18n.bound-to": "Bound to (highlight)%s(default).",
-  "meteori18n.export.empty": "No translation data to export, skipped.",
-  "meteori18n.export.error": "Failed to export translation file.",
-  "meteori18n.export.success": "Exported %s translations to %s.",
   "meteori18n.help": "Meteor I18n help",
-  "meteori18n.help.export": "/meteori18n export - Export translation language file",
   "meteori18n.help.help": "/meteori18n help - Display help",
   "meteori18n.help.reload": "/meteori18n reload - Reload and apply translations",
   "meteori18n.help.root": "/meteori18n - Display help",

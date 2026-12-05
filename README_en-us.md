@@ -82,12 +82,9 @@ Provides the `/meteori18n` command. Entering it directly shows the help message;
 | ------ | ---- |
 | `/meteori18n` / `/meteori18n help` | Shows the help message |
 | `/meteori18n reload` | Reloads and applies all three translation systems exactly as when switching languages in-game (forcibly reloads the standard language files, bypassing idempotent dedup, and can hot-reload a `zh_cn.json` modified outside the game), rebuilds the chat prefix, and refreshes open GUI/HUD editors |
-| `/meteori18n export` | Exports all modules' translation key-value pairs to a well-formed JSON at `.minecraft/meteor-client/meteor-translation-addon/meteor-i18n-export.json`; shows the exported entry count and path in chat |
 
 **Notes:**
-- It is recommended to export while the language is English
-- The export is not filtered by addon, covering all modules (including third-party) and the translation key-value pairs of HUD Presets / Tabs / standalone Settings
-- Chat output uniformly uses the `meteori18n.*` standard language keys (`export.success` / `export.empty` / `reload.success`, etc.), with no hardcoded Chinese
+- Chat output uniformly uses the `meteori18n.*` standard language keys (e.g. `reload.success`), with no hardcoded Chinese
 
 ### To-do
 - Unknown

@@ -1,9 +1,7 @@
 package com.yalu.addon.commands;
 
 import com.mojang.brigadier.builder.LiteralArgumentBuilder;
-import com.yalu.addon.util.JsonDump;
 import com.yalu.addon.util.LanguageRefresh;
-import com.yalu.addon.util.trans_engine.TransEngineNew;
 import meteordevelopment.meteorclient.MeteorClient;
 import meteordevelopment.meteorclient.gui.WidgetScreen;
 import meteordevelopment.meteorclient.utils.player.ChatUtils;
@@ -24,7 +22,6 @@ import static net.fabricmc.fabric.api.client.command.v2.ClientCommands.literal;
  *   <li>/meteori18n           —— 显示帮助信息</li>
  *   <li>/meteori18n help      —— 显示帮助信息</li>
  *   <li>/meteori18n reload    —— 重新加载并应用翻译</li>
- *   <li>/meteori18n export    —— 导出所有翻译键值对到语言文件</li>
  * </ul>
  */
 public class MeteorI18nCommand {
@@ -41,10 +38,6 @@ public class MeteorI18nCommand {
             }))
             .then(literal("reload").executes(context -> {
                 reload();
-                return SINGLE_SUCCESS;
-            }))
-            .then(literal("export").executes(context -> {
-                export();
                 return SINGLE_SUCCESS;
             }));
     }
@@ -63,25 +56,11 @@ public class MeteorI18nCommand {
         }
     }
 
-    private static void export() {
-        try {
-            int exported = JsonDump.getINSTANCE().write(new TransEngineNew(), new TransEngineNew());
-            if (exported > 0) {
-                send("meteori18n.export.success", exported, JsonDump.getINSTANCE().dumpPathExposed());
-            } else {
-                send("meteori18n.export.empty");
-            }
-        } catch (Exception e) {
-            sendError("meteori18n.export.error");
-        }
-    }
-
     private static void help() {
         send("meteori18n.help");
         send("meteori18n.help.root");
         send("meteori18n.help.help");
         send("meteori18n.help.reload");
-        send("meteori18n.help.export");
     }
 
     /** 发送一条带本地化前缀的普通聊天消息。 */

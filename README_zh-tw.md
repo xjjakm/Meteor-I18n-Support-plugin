@@ -81,12 +81,9 @@
 | ------ | ---- |
 | `/meteori18n` / `/meteori18n help` | 顯示說明資訊 |
 | `/meteori18n reload` | 與遊戲內切換語言完全一致地重新載入並套用三套翻譯（強制重新載入標準語言檔案，繞過冪等去重，可按需熱載入遊戲外修改的 `zh_cn.json`），並重建聊天前綴、重新整理開啟中的 GUI/HUD 編輯器 |
-| `/meteori18n export` | 匯出全部模組的翻譯鍵值對，輸出規範 JSON 到 `.minecraft/meteor-client/meteor-translation-addon/meteor-i18n-export.json`，聊天欄提示匯出條數與路徑 |
 
 **說明：**
-- 建議在語言為英文時匯出
-- 匯出不依 addon 過濾，涵蓋所有模組（含第三方）及 HUD Preset / Tab / 獨立 Settings 的翻譯鍵值對
-- 聊天輸出統一走 `meteori18n.*` 標準語言鍵（`export.success` / `export.empty` / `reload.success` 等），不再硬編碼中文
+- 聊天輸出統一走 `meteori18n.*` 標準語言鍵（如 `reload.success` 等），不再硬編碼中文
 
 ### 待辦事項
 - 不知道

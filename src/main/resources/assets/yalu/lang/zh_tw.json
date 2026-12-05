@@ -1104,11 +1104,7 @@
   "Gui.Meteor.z:_": "Z: ",
 
   "meteori18n.bound-to": "已繫結至 (highlight)%s(default)。",
-  "meteori18n.export.empty": "無翻譯資料可匯出，已跳過",
-  "meteori18n.export.error": "匯出翻譯檔案失敗",
-  "meteori18n.export.success": "已匯出 %s 條翻譯到 %s",
   "meteori18n.help": "Meteor I18n 幫助",
-  "meteori18n.help.export": "/meteori18n export - 匯出翻譯語言檔",
   "meteori18n.help.help": "/meteori18n help - 顯示幫助資訊",
   "meteori18n.help.reload": "/meteori18n reload - 重新載入並套用翻譯",
   "meteori18n.help.root": "/meteori18n - 顯示幫助資訊",
