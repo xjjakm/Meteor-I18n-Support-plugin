@@ -1,0 +1,35 @@
+version: 2
+
+updates:
+  # GitHub Actions：自动升级 workflow 中使用的 action 版本
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "ci"
+    labels:
+      - "dependencies"
+      - "github-actions"
+
+  # Gradle：自动升级 gradle/wrapper/gradle-wrapper.properties 中的 Gradle 版本
+  # 构建脚本里的插件与依赖都与 Minecraft 26.3 绑定，跟随 MC 手动升级，避免自动升级破坏构建
+  - package-ecosystem: "gradle"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "build"
+    labels:
+      - "dependencies"
+      - "gradle"
+    ignore:
+      - dependency-name: "com.mojang:minecraft"
+      - dependency-name: "net.fabricmc:fabric-loader"
+      - dependency-name: "net.fabricmc.fabric-api:fabric-api"
+      - dependency-name: "meteordevelopment:meteor-client"
+      - dependency-name: "maven.modrinth:catppuccin-theme-addon"
+      - dependency-name: "net.fabricmc.fabric-loom"
+      - dependency-name: "org.gradle.toolchains.foojay-resolver-convention"
