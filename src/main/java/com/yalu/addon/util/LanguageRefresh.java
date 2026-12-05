@@ -45,7 +45,7 @@ public final class LanguageRefresh {
             }
 
             int modulesDone = 0, settingsDone = 0, groupsDone = 0, categoriesDone = 0,
-                tabsDone = 0, commandsDone = 0, hudDone = 0;
+                tabsDone = 0, commandsDone = 0, hudDone = 0, presetDone = 0;
 
             // 2. 重翻译所有 Module
             for (Module module : Modules.get().getAll()) {
@@ -77,24 +77,36 @@ public final class LanguageRefresh {
             // 它们的 Setting.title 会停留在游戏启动时的语言。
             Hud hud = Hud.get();
             if (hud != null) {
-                translateStandalone("hud", hud.settings);
+                int[] standalone = translateStandalone("hud", hud.settings);
+                groupsDone += standalone[0];
+                settingsDone += standalone[1];
+
                 // HUD 元素标题/描述 + 预设名称
                 for (HudElementInfo<?> info : hud.infos.values()) {
                     ((HudElementInfoAccessor) info).setTitle(TransEngine.transHudTitle(info));
                     ((HudElementInfoAccessor) info).setDescription(TransEngine.transHudDescription(info));
                     for (HudElementInfo.Preset preset : info.presets) {
                         ((PresetAccessor) preset).setTitle(TransEngine.transHudPresetTitle(info, preset));
+                        presetDone++;
                     }
                     hudDone++;
                 }
             }
 
             GuiTheme guiTheme = GuiThemes.get();
-            if (guiTheme != null) translateStandalone("gui_theme", guiTheme.settings);
+            if (guiTheme != null) {
+                int[] standalone = translateStandalone("gui_theme", guiTheme.settings);
+                groupsDone += standalone[0];
+                settingsDone += standalone[1];
+            }
 
             // 配置系统设置（与上方独立 Settings 采用相同的 Setting.* 键格式）
             Config config = Config.get();
-            if (config != null) translateStandalone("config", config.settings);
+            if (config != null) {
+                int[] standalone = translateStandalone("config", config.settings);
+                groupsDone += standalone[0];
+                settingsDone += standalone[1];
+            }
 
             // 4. 重翻译所有 Category（包括第三方的）
             for (Category category : Modules.loopCategories()) {
@@ -121,8 +133,8 @@ public final class LanguageRefresh {
                 commandsDone++;
             }
 
-            LOGGER.info("[MeteorTranslation] Language refreshed: modules={}, settings={}, groups={}, categories={}, tabs={}, commands={}, hud={}",
-                modulesDone, settingsDone, groupsDone, categoriesDone, tabsDone, commandsDone, hudDone);
+            LOGGER.info("[MeteorTranslation] Language refreshed: modules={}, settings={}, groups={}, categories={}, tabs={}, commands={}, hud elements={}, hud presets={}",
+                modulesDone, settingsDone, groupsDone, categoriesDone, tabsDone, commandsDone, hudDone, presetDone);
 
         } catch (Throwable t) {
             LOGGER.error("[MeteorTranslation] Failed to apply language refresh", t);
@@ -135,19 +147,25 @@ public final class LanguageRefresh {
      * 设置键名规则与 SettingMixin 一致（Setting.{来源}.{name}），
      * 设置组名采用 "Setting.{系统}.{group}.name"，系统用于区分 HUD/Config/GUI主题
      * 对应不同的独立系统设置（避免同名组互相覆盖）。
+     *
+     * @return {处理的分组数, 处理的设置数}
      */
-    private static void translateStandalone(String systemId, Settings settings) {
-        if (settings == null) return;
+    private static int[] translateStandalone(String systemId, Settings settings) {
+        if (settings == null) return new int[]{0, 0};
+        int groups = 0, settingsCount = 0;
         for (SettingGroup group : settings.groups) {
             // 设置组名（仅记录显示用中文标题，不改动 name 序列化键）
             recordGroupTitle(group, TransEngine.transSystemGroupName(systemId, group));
+            groups++;
 
             for (Setting<?> setting : ((SettingGroupAccessor) group).getSettings()) {
                 ((SettingAccessor) setting).setTitle(TransEngine.transSettingName(setting));
                 ((SettingAccessor) setting).setDescription(TransEngine.transSettingDes(setting));
                 recordDropdownValues(setting);
+                settingsCount++;
             }
         }
+        return new int[]{groups, settingsCount};
     }
 
     /**
