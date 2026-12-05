@@ -1,13 +1,20 @@
-### 简体中文 [繁體中文](./README_zh-tw.md) [English](./README_en-us.md) 
+<p align="center">
+  <img src="docs/icon.png" width="160" alt="Meteor I18n Support">
+</p>
 
-# Meteor I18n Support
+<h1 align="center">Meteor I18n Support</h1>
+
+<p align="center">简体中文 · <a href="./README_zh-tw.md">繁體中文</a> · <a href="./README_en-us.md">English</a></p>
+
+<p align="center">
+  <img src="https://img.shields.io/github/repo-size/xjjakm/Meteor-I18n-Support-plugin" alt="repo-size">
+  <img src="https://img.shields.io/github/downloads/xjjakm/Meteor-I18n-Support-plugin/total" alt="Downloads">
+  <img src="https://img.shields.io/github/languages/code-size/xjjakm/Meteor-I18n-Support-plugin" alt="GitHub code size in bytes">
+  <img src="https://img.shields.io/github/license/xjjakm/Meteor-I18n-Support-plugin?logo=mdBook&color=FF8C00" alt="license">
+</p>
 
 > 本仓库现开放接受问题报告(issues)和拉取请求(pull requests)，从本仓库下载的mod的bug和翻译问题请务必提交到本仓库，因为这个分支的代码和yalu的差别非常大。
 
-![repo-size](https://img.shields.io/github/repo-size/xjjakm/Meteor-I18n-Support-plugin) 
-![Downloads](https://img.shields.io/github/downloads/xjjakm/Meteor-I18n-Support-plugin/total)
-<img src="https://img.shields.io/github/languages/code-size/xjjakm/Meteor-I18n-Support-plugin" alt="GitHub code size in bytes"/>
-<img src="https://img.shields.io/github/license/xjjakm/Meteor-I18n-Support-plugin?logo=mdBook&color=FF8C00">
 #### 这个插件为Meteor本体添加了lang语言文件支持，使大部分文字可以进行非硬编码更改
 #### 这个复刻添加了繁體中文(台灣)语言支持,且只支持最新版本
 ### 怎么用？
@@ -31,16 +38,38 @@
 翻译方式：Translator 语言文件系统（标准 key-value）
 **文件：** [zh_cn.json](src/main/resources/assets/yalu/lang/zh_cn.json) / [zh_tw.json](src/main/resources/assets/yalu/lang/zh_tw.json) / [en_us.json](src/main/resources/assets/yalu/lang/en_us.json) 
 
-**核心类：** [Translator.java](src/main/java/com/yalu/addon/Translator.java) + 各 Mixin（ModuleMixin、SettingMixin、CategoryMixin、TabMixin 等）
+**核心类：** [Translator.java](src/main/java/com/yalu/addon/Translator.java) + [TransEngine.java](src/main/java/com/yalu/addon/util/TransEngine.java) + [KeyBuilder.java](src/main/java/com/yalu/addon/util/KeyBuilder.java) + 各 Mixin（ModuleMixin、SettingMixin、CategoryMixin、TabMixin 等）
 
 **原理：** 通过 Minecraft 的 `ResourceManager` 加载标准 JSON 语言文件，建立 `key → 翻译` 的 HashMap。各类 Mixin 在对象初始化时调用 `TRANSLATOR.Translate(key, fallbackName)` 替换字段（如 `title`、`description`、`name`）。
 
-**覆盖范围：**
-- 模块名 / 模块描述（`Module.Meteor.Xxx`）— 初始化 + 切换语言
-- 设置名 / 设置描述（`Setting.Meteor.Xxx`）— 初始化 + 切换语言
-- 设置分组名（`Module.Meteor.Xxx.general.name`）— 初始化 + 切换语言
-- 分类名（`Category.Meteor.combat`）— 初始化 + 切换语言
-- 标签页名（`Tab.Meteor.modules`）— 初始化 + 切换语言
+**覆盖范围（共 5225 条键，三份语言文件一致）：**
+
+| 前缀 | 键数 | 覆盖内容 |
+| ---- | ---- | -------- |
+| `Module` | 725 | 模块名、模块描述、设置分组名（含 Meteor+ / Meteor-I18n-Support） |
+| `Setting` | 3228 | 设置名与描述（含 Meteor+、HUD / Config / GUI 主题的独立设置） |
+| `Gui` | 697 | 通用 GUI 文本、标签、分节标题、占位符 |
+| `Dropdown` | 333 | 下拉框选项（Meteor 与 Catppuccin 主题） |
+| `Command` | 86 | 43 条命令 × 标题/描述（Meteor 39 + Meteor+ 4） |
+| `Button` | 58 | Meteor GUI 按钮 |
+| `Hud` | 30 | 15 个 HUD 元素 × 名称/描述 |
+| `hud_preset` | 22 | HUD 预设名称 |
+| `meteori18n` | 15 | 插件自身命令输出与聊天前缀 |
+| `about` | 9 | 关于页面 |
+| `Category` | 8 | 模块分类 |
+| `Tab` | 7 | 标签页 |
+| `mixinButton` | 6 | 原版样式注入按钮 |
+| `modmenu` | 1 | ModMenu 集成 |
+
+**键格式：**
+- 模块：`Module.{来源}.{模块}` / `.Description`；设置分组：`Module.{来源}.{模块}.{分组}.name`
+- 设置：`Setting.{来源}.{设置}` / `.Description`；独立分组：`Setting.{hud|config|gui_theme}.{分组}.name`
+- 命令：`Command.{来源}.{命令}.title` / `.description`
+- HUD 元素：`Hud.{来源}.{分组}.{元素}.name` / `.description`
+- HUD 预设：`hud_preset.{来源}.{元素}.{预设}.name`
+- 分类 / 标签页：`Category.Meteor.{分类}`、`Tab.Meteor.{标签页}`
+
+`{来源}` 由插件的 `addon.name` 推导（`Meteor`、`Meteor+`、`Meteor-I18n-Support` 等）；分类与标签页固定使用 `Meteor` 前缀。
 
 **多插件前缀支持：** `ModuleMixin` 的 `@Inject onInit` 从 `addon.name` 动态获取插件前缀（如 `Meteor`、`Meteor+`、`Meteor-I18n-Support`），使各插件的模块/设置翻译能使用各自前缀的 key（`Module.Meteor+.*`、`Module.Meteor-I18n-Support.*` 等）
 
@@ -59,7 +88,7 @@
 #### 实时语言切换（无需重启游戏）
 **核心类：** [LanguageManagerMixin.java](src/main/java/com/yalu/addon/mixin/LanguageManagerMixin.java) + [LanguageRefresh.java](src/main/java/com/yalu/addon/util/LanguageRefresh.java) + [NameCache.java](src/main/java/com/yalu/addon/util/NameCache.java) + [SettingAccessor.java](src/main/java/com/yalu/addon/mixin/SettingAccessor.java)
 
-**原理：** `LanguageManagerMixin` 注入 `LanguageManager.setSelected()` 的 TAIL，在玩家切换语言后执行：`LanguageRefresh.applyAll()` — 遍历所有已注册的 Module / SettingGroup / Setting / Category / Tab，使用原始英文名作为 key 重新查询 TRANSLATOR 并更新字段
+**原理：** `LanguageManagerMixin` 注入 `LanguageManager.setSelected()` 的 TAIL，在玩家切换语言后执行：`LanguageRefresh.applyAll()` — 遍历所有已注册的 Module / SettingGroup / Setting / Category / Tab / Command / HUD 元素 / HUD 预设，使用原始英文名作为 key 重新查询 TRANSLATOR 并更新字段
 
 此外，`TranslateAddon.onInitialize()` 也会调用 `LanguageRefresh.applyAll()`：由于 `TranslateAddon.<clinit>` 中创建 `CATEGORY` 时 MC 尚为 null，部分模块/分类/Tab 的 Mixin.onInit 无法翻译，需等 MC 就绪后统一补翻译。
 

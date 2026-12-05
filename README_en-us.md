@@ -1,11 +1,17 @@
-### English [简体中文](./README.md) [繁體中文](./README_zh-tw.md) 
+<p align="center">
+  <img src="docs/icon.png" width="160" alt="Meteor I18n Support">
+</p>
 
-# Meteor I18n Support
+<h1 align="center">Meteor I18n Support</h1>
 
-![repo-size](https://img.shields.io/github/repo-size/xjjakm/Meteor-I18n-Support-plugin) 
-![Downloads](https://img.shields.io/github/downloads/xjjakm/Meteor-I18n-Support-plugin/total)
-<img src="https://img.shields.io/github/languages/code-size/xjjakm/Meteor-I18n-Support-plugin" alt="GitHub code size in bytes"/>
-<img src="https://img.shields.io/github/license/xjjakm/Meteor-I18n-Support-plugin?logo=mdBook&color=FF8C00">
+<p align="center"><a href="./README.md">简体中文</a> · <a href="./README_zh-tw.md">繁體中文</a> · English</p>
+
+<p align="center">
+  <img src="https://img.shields.io/github/repo-size/xjjakm/Meteor-I18n-Support-plugin" alt="repo-size">
+  <img src="https://img.shields.io/github/downloads/xjjakm/Meteor-I18n-Support-plugin/total" alt="Downloads">
+  <img src="https://img.shields.io/github/languages/code-size/xjjakm/Meteor-I18n-Support-plugin" alt="GitHub code size in bytes">
+  <img src="https://img.shields.io/github/license/xjjakm/Meteor-I18n-Support-plugin?logo=mdBook&color=FF8C00" alt="license">
+</p>
 
 > This repository now accepts bug reports and pull requests. Please submit any bugs and translation issues for mods downloaded from this repository to this repository, because this branch's code differs greatly from yalu's.
 
@@ -32,16 +38,38 @@
 Translation method: Translator language file system (standard key-value)
 **Files:** [zh_cn.json](src/main/resources/assets/yalu/lang/zh_cn.json) / [zh_tw.json](src/main/resources/assets/yalu/lang/zh_tw.json) / [en_us.json](src/main/resources/assets/yalu/lang/en_us.json)
 
-**Core classes:** [Translator.java](src/main/java/com/yalu/addon/Translator.java) + various Mixins (ModuleMixin, SettingMixin, CategoryMixin, TabMixin, etc.)
+**Core classes:** [Translator.java](src/main/java/com/yalu/addon/Translator.java) + [TransEngine.java](src/main/java/com/yalu/addon/util/TransEngine.java) + [KeyBuilder.java](src/main/java/com/yalu/addon/util/KeyBuilder.java) + various Mixins (ModuleMixin, SettingMixin, CategoryMixin, TabMixin, etc.)
 
 **How it works:** Standard JSON language files are loaded through Minecraft's `ResourceManager`, building a `key → translation` HashMap. Various Mixins call `TRANSLATOR.Translate(key, fallbackName)` when objects are initialized to replace fields (e.g. `title`, `description`, `name`).
 
-**Coverage:**
-- Module name / description (`Module.Meteor.Xxx`) — initialization + on language switch
-- Setting name / description (`Setting.Meteor.Xxx`) — initialization + on language switch
-- Setting group name (`Module.Meteor.Xxx.general.name`) — initialization + on language switch
-- Category name (`Category.Meteor.combat`) — initialization + on language switch
-- Tab name (`Tab.Meteor.modules`) — initialization + on language switch
+**Coverage (5225 keys in total, identical across the three language files):**
+
+| Prefix | Keys | Content |
+| ---- | ---- | ------- |
+| `Module` | 725 | Module names, descriptions, setting group names (incl. Meteor+ / Meteor-I18n-Support) |
+| `Setting` | 3228 | Setting names and descriptions (incl. Meteor+, and HUD / Config / GUI theme settings) |
+| `Gui` | 697 | Generic GUI text, labels, section titles, placeholders |
+| `Dropdown` | 333 | Dropdown options (Meteor and Catppuccin themes) |
+| `Command` | 86 | 43 commands × title/description (Meteor 39 + Meteor+ 4) |
+| `Button` | 58 | Meteor GUI buttons |
+| `Hud` | 30 | 15 HUD elements × name/description |
+| `hud_preset` | 22 | HUD preset names |
+| `meteori18n` | 15 | Addon's own command output and chat prefix |
+| `about` | 9 | About page |
+| `Category` | 8 | Module categories |
+| `Tab` | 7 | Tabs |
+| `mixinButton` | 6 | Vanilla-style injected buttons |
+| `modmenu` | 1 | ModMenu integration |
+
+**Key formats:**
+- Module: `Module.{source}.{module}` / `.Description`; setting group: `Module.{source}.{module}.{group}.name`
+- Setting: `Setting.{source}.{setting}` / `.Description`; standalone groups: `Setting.{hud|config|gui_theme}.{group}.name`
+- Command: `Command.{source}.{command}.title` / `.description`
+- HUD element: `Hud.{source}.{group}.{element}.name` / `.description`
+- HUD preset: `hud_preset.{source}.{element}.{preset}.name`
+- Category / Tab: `Category.Meteor.{category}`, `Tab.Meteor.{tab}`
+
+`{source}` is derived from the addon's `addon.name` (`Meteor`, `Meteor+`, `Meteor-I18n-Support`, etc.); categories and tabs always use the `Meteor` prefix.
 
 **Multi-addon prefix support:** `ModuleMixin`'s `@Inject onInit` dynamically picks up the addon prefix from `addon.name` (e.g. `Meteor`, `Meteor+`, `Meteor-I18n-Support`), so each addon's module/setting translations can use its own prefixed keys (`Module.Meteor+.*`, `Module.Meteor-I18n-Support.*`, etc.)
 
@@ -60,7 +88,7 @@ Translation method: Translator language file system (standard key-value)
 #### Real-time Language Switching (no game restart needed)
 **Core classes:** [LanguageManagerMixin.java](src/main/java/com/yalu/addon/mixin/LanguageManagerMixin.java) + [LanguageRefresh.java](src/main/java/com/yalu/addon/util/LanguageRefresh.java) + [NameCache.java](src/main/java/com/yalu/addon/util/NameCache.java) + [SettingAccessor.java](src/main/java/com/yalu/addon/mixin/SettingAccessor.java)
 
-**How it works:** `LanguageManagerMixin` injects at the TAIL of `LanguageManager.setSelected()`; after the player switches language it runs `LanguageRefresh.applyAll()` — iterating over all registered Module / SettingGroup / Setting / Category / Tab, re-querying the TRANSLATOR using the original English names as keys, and updating the fields
+**How it works:** `LanguageManagerMixin` injects at the TAIL of `LanguageManager.setSelected()`; after the player switches language it runs `LanguageRefresh.applyAll()` — iterating over all registered Module / SettingGroup / Setting / Category / Tab / Command / HUD elements / HUD presets, re-querying the TRANSLATOR using the original English names as keys, and updating the fields
 
 In addition, `TranslateAddon.onInitialize()` also calls `LanguageRefresh.applyAll()`: because when `CATEGORY` is created in `TranslateAddon.<clinit>` the MC instance is still null, some modules/categories/tabs cannot be translated in their Mixin.onInit, so they need a unified re-translation once the MC instance is ready.
 
