@@ -1,7 +1,7 @@
 package com.yalu.addon.mixin;
 
 import com.yalu.addon.util.NameCache;
-import com.yalu.addon.util.TransUtil;
+import com.yalu.addon.util.TransEngine;
 import meteordevelopment.meteorclient.addons.MeteorAddon;
 import meteordevelopment.meteorclient.settings.SettingGroup;
 import meteordevelopment.meteorclient.settings.Settings;
@@ -45,20 +45,14 @@ public abstract class ModuleMixin {
             }
         }
         TRANSLATOR.reload(getMC().getResourceManager());
-        String PackageName = this.addon.name.replace(" ", "-");
-        if (PackageName.equals("Meteor-Client")){
-            PackageName = "Meteor";
-        }
-        String ModuleKey = "Module." + PackageName + "." + this.name;
-        String DescriptionKey = "Module." + PackageName + "." + this.name + ".Description";
-        this.title = TRANSLATOR.Translate(ModuleKey, this.name);
-        this.description = TRANSLATOR.Translate(DescriptionKey,this.description);
+        Module self = (Module) (Object) this;
+        this.title = TransEngine.transModuleName(self);
+        this.description = TransEngine.transModuleDescription(self);
 
         if (this.settings != null) {
             for (SettingGroup group : this.settings.groups) {
                 String originalGroupName = NameCache.group(group);
-                String groupKey = "Module." + PackageName + "." + this.name + "." + TransUtil.baseFormat(originalGroupName) + ".name";
-                String translatedGroup = TRANSLATOR.Translate(groupKey, originalGroupName);
+                String translatedGroup = TransEngine.transGroupName(self, group);
                 if (!translatedGroup.equals(originalGroupName)) {
                     ((SettingGroupAccessor) group).setName(translatedGroup);
                 }

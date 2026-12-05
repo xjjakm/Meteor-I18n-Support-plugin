@@ -1,7 +1,6 @@
 package com.yalu.addon.mixin;
 
-import com.yalu.addon.util.NameCache;
-import com.yalu.addon.util.TransUtil;
+import com.yalu.addon.util.TransEngine;
 import meteordevelopment.meteorclient.gui.tabs.Tab;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -23,11 +22,10 @@ public abstract class TabMixin {
 
     @Inject(method = "<init>*", at = @At("RETURN"))
     public void onInit(CallbackInfo ci) {
-        String originalName = NameCache.tab((Tab) (Object) this);
+        Tab self = (Tab) (Object) this;
         TRANSLATOR.reload(getMC().getResourceManager());
-        String key = "Tab.Meteor." + TransUtil.baseFormat(originalName);
-        String translated = TRANSLATOR.Translate(key, originalName);
-        if (!translated.equals(originalName)) {
+        String translated = TransEngine.transTabName(self);
+        if (!translated.equals(self.name)) {
             ((TabAccessor) this).setName(translated);
         }
     }

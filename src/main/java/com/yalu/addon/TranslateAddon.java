@@ -6,6 +6,7 @@ import com.yalu.addon.mixin.CategoryAccessor;
 import com.yalu.addon.modules.AboutThisPlugin;
 import com.yalu.addon.util.LanguageRefresh;
 import com.yalu.addon.util.NameCache;
+import com.yalu.addon.util.TransEngine;
 import com.yalu.addon.util.TransUtil;
 import meteordevelopment.meteorclient.MeteorClient;
 import meteordevelopment.meteorclient.addons.GithubRepo;
@@ -30,7 +31,7 @@ import java.util.Map;
 
 public class TranslateAddon extends MeteorAddon {
     public static final Logger LOG = LogUtils.getLogger();
-    public static final String VERSION = "fork-1.1.0";
+    public static final String VERSION = "fork-1.1.1";
     /**
      * 动态获取 Minecraft 实例。MeteorClient.mc 在类加载时为 null，
      * 之后才由 Minecraft 构造器赋值；不能用 static final 快照，
@@ -107,8 +108,7 @@ public class TranslateAddon extends MeteorAddon {
 
             // 翻译 I18n 分类（clinit 时 MC 为 null，当时没翻译）
             String originalName = NameCache.category(CATEGORY);
-            String key = "Category.Meteor." + TransUtil.baseFormat(originalName);
-            String translated = TRANSLATOR.Translate(key, originalName);
+            String translated = TransEngine.transCategoryName(CATEGORY);
             if (!translated.equals(originalName)) {
                 ((CategoryAccessor) CATEGORY).setName(translated);
                 LOG.info("[MeteorTranslation] [{}] Category renamed: {} -> {}", where, originalName, translated);

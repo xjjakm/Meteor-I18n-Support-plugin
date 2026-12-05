@@ -2,6 +2,7 @@ package com.yalu.addon.util;
 
 import meteordevelopment.meteorclient.gui.tabs.Tab;
 import meteordevelopment.meteorclient.settings.SettingGroup;
+import meteordevelopment.meteorclient.systems.hud.HudElementInfo;
 import meteordevelopment.meteorclient.systems.modules.Category;
 
 import java.util.Collections;
@@ -23,6 +24,8 @@ public final class NameCache {
     private static final Map<Tab, String> TAB_ORIGINAL =
         Collections.synchronizedMap(new IdentityHashMap<>());
     private static final Map<SettingGroup, String> GROUP_ORIGINAL =
+        Collections.synchronizedMap(new IdentityHashMap<>());
+    private static final Map<HudElementInfo.Preset, String> PRESET_ORIGINAL =
         Collections.synchronizedMap(new IdentityHashMap<>());
 
     private NameCache() {}
@@ -64,6 +67,20 @@ public final class NameCache {
             if (cached == null) {
                 cached = group.name;
                 GROUP_ORIGINAL.put(group, cached);
+            }
+        }
+        return cached;
+    }
+
+    /** Returns original HUD preset title, recording on first observation. */
+    public static String preset(HudElementInfo.Preset preset) {
+        String cached = PRESET_ORIGINAL.get(preset);
+        if (cached != null) return cached;
+        synchronized (PRESET_ORIGINAL) {
+            cached = PRESET_ORIGINAL.get(preset);
+            if (cached == null) {
+                cached = preset.title;
+                PRESET_ORIGINAL.put(preset, cached);
             }
         }
         return cached;

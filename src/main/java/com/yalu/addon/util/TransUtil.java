@@ -1,6 +1,7 @@
 package com.yalu.addon.util;
 
 import meteordevelopment.meteorclient.addons.AddonManager;
+import meteordevelopment.meteorclient.addons.MeteorAddon;
 import meteordevelopment.meteorclient.systems.modules.Module;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
@@ -61,6 +62,36 @@ return AddonManager.ADDONS.stream().map(addon -> addon.name).map(TransUtil::base
 
 public static String getAddonName(Module m) {
 return TransUtil.baseFormat(m.addon == null ? "unknow_addon" : m.addon.name);
+}
+
+/**
+ * 语言文件键中的“来源”段（如 Module.Meteor.* / Command.Meteor.* 里的 Meteor）。
+ * 保留大小写，仅把空格换成连字符；Meteor 本体统一记为 Meteor。
+ */
+public static String addonName(MeteorAddon addon) {
+if (addon == null || addon.name == null) return "Meteor";
+String name = addon.name.replace(" ", "-");
+return name.equals("Meteor-Client") ? "Meteor" : name;
+}
+
+/**
+ * 根据类名的包前缀反查所属 addon（Setting / Command 等没有 addon 引用的对象使用）。
+ * 未匹配到任何 addon 时按 Meteor 本体处理。
+ */
+public static String addonName(Class<?> cls) {
+String className = cls == null ? "" : cls.getName();
+MeteorAddon matched = null;
+int matchedLength = -1;
+for (MeteorAddon addon : AddonManager.ADDONS) {
+String pkg = addon.getPackage();
+if (pkg == null || pkg.isEmpty() || !className.startsWith(pkg)) continue;
+// 取最长匹配的包名，避免第三方插件包名嵌套在 Meteor 包下时被误判为 Meteor 本体
+if (pkg.length() > matchedLength) {
+matched = addon;
+matchedLength = pkg.length();
+}
+}
+return matched != null ? addonName(matched) : "Meteor";
 }
 
 public static String baseFormat(String s) {

@@ -1,7 +1,6 @@
 package com.yalu.addon.mixin;
 
-import com.yalu.addon.util.NameCache;
-import com.yalu.addon.util.TransUtil;
+import com.yalu.addon.util.TransEngine;
 import meteordevelopment.meteorclient.systems.modules.Category;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -23,11 +22,10 @@ public abstract class CategoryMixin {
 
     @Inject(method = "<init>*", at = @At("RETURN"))
     public void onInit(CallbackInfo ci) {
-        String originalName = NameCache.category((Category) (Object) this);
+        Category self = (Category) (Object) this;
         TRANSLATOR.reload(getMC().getResourceManager());
-        String key = "Category.Meteor." + TransUtil.baseFormat(originalName);
-        String translated = TRANSLATOR.Translate(key, originalName);
-        if (!translated.equals(originalName)) {
+        String translated = TransEngine.transCategoryName(self);
+        if (!translated.equals(self.name)) {
             ((CategoryAccessor) this).setName(translated);
         }
     }

@@ -7,6 +7,9 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 
 @Mixin(value = Command.class, remap = false)
 public interface CommandAccessor {
+@Accessor("title")
+String getTitle();
+
 @Mutable
 @Accessor("title")
 void setTitle(String title);
