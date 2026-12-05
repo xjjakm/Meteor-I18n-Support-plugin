@@ -108,8 +108,8 @@ public class Translator {
 
     /** 语言文件的固定分组顺序（与资源文件组序保持一致），未列出的前缀按字母序附在最后。 */
     private static final List<String> CATEGORY_ORDER = List.of(
-        "about", "Button", "Category", "Command", "Dropdown", "Gui", "Hud", "hud_preset", "meteori18n",
-        "mixinButton", "modmenu", "Module", "Setting", "Tab");
+        "Button", "Category", "Command", "Dropdown", "Gui", "Hud", "Module", "Setting", "Tab", "about",
+        "hud_preset", "meteori18n", "mixinButton", "modmenu");
 
     /** 统计翻译键的顶部分组（第一个 . 之前的前缀）数量，按语言文件组序输出，末尾附总数。 */
     private static String summarizeCategories(Map<String, String> strings) {
