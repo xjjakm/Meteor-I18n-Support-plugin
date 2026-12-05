@@ -44,6 +44,9 @@ public abstract class ModuleMixin {
                 NameCache.group(group);
             }
         }
+        // 早期构造（Minecraft 实例尚未创建）时跳过翻译，避免 getMC() 为空导致 NPE。
+        if (getMC() == null || getMC().getResourceManager() == null) return;
+
         TRANSLATOR.reload(getMC().getResourceManager());
         Module self = (Module) (Object) this;
         this.title = TransEngine.transModuleName(self);

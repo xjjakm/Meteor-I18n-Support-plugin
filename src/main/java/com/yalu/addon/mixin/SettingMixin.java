@@ -27,6 +27,9 @@ public class SettingMixin {
 
     @Inject(method = "<init>", at = @At("TAIL"))
     public void init(String name, String description, Object defaultValue, Consumer onChanged, Consumer onModuleActivated, IVisible visible, CallbackInfo ci) {
+        // 早期构造（Minecraft 实例尚未创建）时跳过，避免 getMC() 为空导致 NPE。
+        if (getMC() == null || getMC().getResourceManager() == null) return;
+
         TRANSLATOR.reload(getMC().getResourceManager());
         Setting<?> self = (Setting<?>) (Object) this;
         this.title = TransEngine.transSettingName(self);

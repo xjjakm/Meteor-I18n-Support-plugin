@@ -22,6 +22,9 @@ public abstract class TabMixin {
 
     @Inject(method = "<init>*", at = @At("RETURN"))
     public void onInit(CallbackInfo ci) {
+        // 早期构造（Minecraft 实例尚未创建）时跳过，避免 getMC() 为空导致 NPE。
+        if (getMC() == null || getMC().getResourceManager() == null) return;
+
         Tab self = (Tab) (Object) this;
         TRANSLATOR.reload(getMC().getResourceManager());
         String translated = TransEngine.transTabName(self);
