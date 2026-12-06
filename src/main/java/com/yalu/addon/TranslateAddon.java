@@ -83,7 +83,7 @@ public class TranslateAddon extends MeteorAddon {
         // Modules
         Modules.get().add(new AboutThisPlugin());
 
-        // 使用 Fabric Command API 挂载 /meteori18n 导出命令
+        // 使用 Fabric Command API 挂载 /meteori18n 命令（help / reload / info / load）
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, _registryAccess) ->
             dispatcher.register(MeteorI18nCommand.build()));
 

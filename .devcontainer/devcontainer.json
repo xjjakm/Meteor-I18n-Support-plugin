@@ -1,0 +1,23 @@
+{
+  "name": "Meteor I18n Support (Desktop)",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
+  "features": {
+    "ghcr.io/devcontainers/features/java:1": {
+      "version": "25",
+      "jdkDistro": "tem"
+    },
+    "ghcr.io/devcontainers/features/desktop-lite:1": {},
+    "ghcr.io/devcontainers/features/sshd:1": { "version": "latest" }
+  },
+  "hostRequirements": { "cpus": 4, "memory": "8gb", "storage": "32gb" },
+  "mounts": [
+    { "type": "volume", "source": "meteor-gradle", "target": "/home/vscode/.gradle" }
+  ],
+  "forwardPorts": [6080],
+  "portsAttributes": {
+    "6080": { "label": "noVNC Desktop", "onAutoForward": "silent" }
+  },
+  "containerEnv": { "DISPLAY": ":1" },
+  "remoteEnv": { "DISPLAY": ":1" },
+  "postCreateCommand": "chmod +x gradlew && ./gradlew --version"
+}

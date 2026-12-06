@@ -133,8 +133,9 @@ public final class LanguageRefresh {
                 commandsDone++;
             }
 
-            LOGGER.info("[MeteorTranslation] Language refreshed: modules={}, settings={}, groups={}, categories={}, tabs={}, commands={}, hud elements={}, hud presets={}",
-                modulesDone, settingsDone, groupsDone, categoriesDone, tabsDone, commandsDone, hudDone, presetDone);
+            LOGGER.info("[MeteorTranslation] Language refreshed: modules={}, settings={}, groups={}, categories={}, tabs={}, commands={}, hud elements={}, hud presets={} | source={}, languages={}, keys={}",
+                modulesDone, settingsDone, groupsDone, categoriesDone, tabsDone, commandsDone, hudDone, presetDone,
+                TRANSLATOR.getLoadedSource(), String.join(", ", TRANSLATOR.getLoadedLangCodes()), TRANSLATOR.getLoadedKeyCount());
 
         } catch (Throwable t) {
             LOGGER.error("[MeteorTranslation] Failed to apply language refresh", t);

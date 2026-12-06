@@ -110,9 +110,13 @@ Provides the `/meteori18n` command. Entering it directly shows the help message;
 | ------ | ---- |
 | `/meteori18n` / `/meteori18n help` | Shows the help message |
 | `/meteori18n reload` | Reloads and applies all three translation systems exactly as when switching languages in-game (forcibly reloads the standard language files, bypassing idempotent dedup, and can hot-reload a `zh_cn.json` modified outside the game), rebuilds the chat prefix, and refreshes open GUI/HUD editors |
+| `/meteori18n info` | Shows the currently loaded language codes, translation source (jar / folder) and loaded key count |
+| `/meteori18n load <jar\|folder> <auto\|xx_xx>` | Sets the translation source and language (`auto` follows the game language), saves to `meteori18n/config.json` and reloads immediately |
 
 **Notes:**
 - Chat output uniformly uses the `meteori18n.*` standard language keys (e.g. `reload.success`), with no hardcoded Chinese
+- The external translation directory is `<game dir>/meteori18n/lang/xx_xx.json`: it is seeded from the jar's language files on first launch, and later jar updates merge new keys into the external files (existing keys keep their external values)
+- With `load folder`, only the language files in the external directory are read (jar files of the same name are not loaded); run `/meteori18n reload` after editing to hot-reload. With `load jar`, only built-in translations are used
 
 ### To-do
 - Unknown

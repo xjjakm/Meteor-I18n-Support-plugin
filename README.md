@@ -110,9 +110,13 @@
 | ------ | ---- |
 | `/meteori18n` / `/meteori18n help` | 显示帮助信息 |
 | `/meteori18n reload` | 与游戏内切换语言完全一致地重新加载并应用三套翻译（强制重载标准语言文件，绕过幂等去重，可按需热加载游戏外修改的 `zh_cn.json`），并重建聊天前缀、刷新打开的 GUI/HUD 编辑器 |
+| `/meteori18n info` | 显示当前加载的语言代码、翻译来源（jar / folder）与已加载翻译键数 |
+| `/meteori18n load <jar\|folder> <auto\|xx_xx>` | 设置翻译来源与语言（`auto` 跟随游戏语言），写入 `meteori18n/config.json` 并立即重载 |
 
 **说明：**
 - 聊天输出统一走 `meteori18n.*` 标准语言键（如 `reload.success` 等），不再硬编码中文
+- 外部翻译目录为 `<游戏目录>/meteori18n/lang/xx_xx.json`：首次启动时由 jar 内语言文件复制生成，之后 jar 更新会合并新增键到外部文件（已有键保留外部值）
+- `load folder` 时只读取外部目录中的语言文件（不加载 jar 内同名文件），修改文件后执行 `/meteori18n reload` 即可热加载；`load jar` 则只使用内置翻译
 
 ### 待办事项
 - 不知道
