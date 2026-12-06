@@ -1,4 +1,6 @@
 pluginManagement {
+    val loomVersion: String = providers.gradleProperty("loom_version").get()
+
     repositories {
         maven {
             name = "Fabric"
@@ -7,7 +9,12 @@ pluginManagement {
         mavenCentral()
         gradlePluginPortal()
     }
+
+    plugins {
+        id("net.fabricmc.fabric-loom") version loomVersion
+    }
 }
+
 plugins {
     id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
 }
