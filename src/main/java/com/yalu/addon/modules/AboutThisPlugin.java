@@ -15,7 +15,7 @@ public class AboutThisPlugin extends Module {
     private static final String SEPARATOR = "------------------------------------------------------------------------------------------------------";
 
     public AboutThisPlugin() {
-        super(TranslateAddon.CATEGORY, "关于汉化插件", "插件作者|译者：kono_yalu");
+        super(TranslateAddon.CATEGORY, "关于汉化插件", "插件作者：kono_yalu,chxjj ");
     }
 
     @Override
