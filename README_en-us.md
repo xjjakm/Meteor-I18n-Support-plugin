@@ -83,7 +83,7 @@ Translation method: Translator language file system (standard key-value)
 
 **Filtering (never translated/recorded into language files):** third-party vanilla-style buttons (e.g. ViaFabricPlus), vanilla translatable text, real-time text box input, account usernames, keybind names (`RCONTROL`, etc.)
 
-**Missing-key auto recording:** untranslated keys encountered at runtime are appended (deduplicated) to `lang.json` in the run directory; all dropdown candidate values are also statically enumerated and recorded at startup; the `Translator` startup log prints per-group key counts (`total=N [Button=..., Dropdown=..., ...]`)
+**Missing-key auto recording:** untranslated keys encountered at runtime are appended (deduplicated) to `meteori18n/miss/<current language>.json`; all dropdown candidate values are also statically enumerated and recorded at startup. `miss/xx_xx.json` holds keys present in the jar's `en_us` but missing from the target language (when the target language file does not exist, it is the full `en_us` content; new keys are not recorded until that copy is written), and recording restarts after switching language. Keys that the target language has but `en_us` lacks are written to `meteori18n/add/xx_xx.json`. Whether these two directories are cleared on startup is controlled by `autoClearMiss` / `autoClearAdd` in `meteori18n/config.json` (default `true`) or by `/meteori18n autoclear`. The `Translator` startup log prints per-group key counts (`total=N [Button=..., Dropdown=..., ...]`)
 
 #### Real-time Language Switching (no game restart needed)
 **Core classes:** [LanguageManagerMixin.java](src/main/java/com/yalu/addon/mixin/LanguageManagerMixin.java) + [LanguageRefresh.java](src/main/java/com/yalu/addon/util/LanguageRefresh.java) + [NameCache.java](src/main/java/com/yalu/addon/util/NameCache.java) + [SettingAccessor.java](src/main/java/com/yalu/addon/mixin/SettingAccessor.java)
@@ -112,6 +112,7 @@ Provides the `/meteori18n` command. Entering it directly shows the help message;
 | `/meteori18n reload` | Reloads and applies all three translation systems exactly as when switching languages in-game (forcibly reloads the standard language files, bypassing idempotent dedup, and can hot-reload a `zh_cn.json` modified outside the game), rebuilds the chat prefix, and refreshes open GUI/HUD editors |
 | `/meteori18n info` | Shows the currently loaded language codes, translation source (jar / folder) and loaded key count |
 | `/meteori18n load <jar\|folder> <auto\|xx_xx>` | Sets the translation source and language (`auto` follows the game language), saves to `meteori18n/config.json` and reloads immediately |
+| `/meteori18n autoclear <miss\|add> [true\|false]` | Shows/sets whether `meteori18n/miss` or `meteori18n/add` is cleared on startup (shows the current value without arguments) |
 
 **Notes:**
 - Chat output uniformly uses the `meteori18n.*` standard language keys (e.g. `reload.success`), with no hardcoded Chinese

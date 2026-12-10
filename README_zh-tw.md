@@ -83,7 +83,7 @@
 
 **過濾保護（不會被翻譯/記錄到語言檔案）：** 第三方 mod 的原版樣式按鈕（如 ViaFabricPlus）、原版 translatable 文字、輸入框即時輸入、帳號使用者名稱、按鍵名稱（`RCONTROL` 等）
 
-**缺失鍵自動記錄：** 執行時遇到的未翻譯鍵會自動去重附加到執行目錄的 `lang.json`；啟動時還會靜態列舉所有下拉式選單候選值一併記錄；`Translator` 啟動日誌輸出分組鍵數統計（`total=N [Button=..., Dropdown=..., ...]`）
+**缺失鍵自動記錄：** 執行時遇到的未翻譯鍵會自動去重附加到 `meteori18n/miss/目前語言.json`；啟動時還會靜態列舉所有下拉式選單候選值一併記錄。`miss/xx_xx.json` 記錄 jar 內 `en_us` 有而目標語言缺少的鍵（目標語言檔案不存在時即完整 `en_us` 內容，複製完成前不記錄新鍵），切換語言後從頭記錄；目標語言相對 `en_us` 多出的鍵寫入 `meteori18n/add/xx_xx.json`。啟動時是否清空這兩個目錄由 `meteori18n/config.json` 的 `autoClearMiss` / `autoClearAdd`（預設 `true`）控制，也可透過 `/meteori18n autoclear` 修改。`Translator` 啟動日誌輸出分組鍵數統計（`total=N [Button=..., Dropdown=..., ...]`）
 
 #### 即時語言切換（無需重啟遊戲）
 **核心類別：** [LanguageManagerMixin.java](src/main/java/com/yalu/addon/mixin/LanguageManagerMixin.java) + [LanguageRefresh.java](src/main/java/com/yalu/addon/util/LanguageRefresh.java) + [NameCache.java](src/main/java/com/yalu/addon/util/NameCache.java) + [SettingAccessor.java](src/main/java/com/yalu/addon/mixin/SettingAccessor.java)
@@ -112,6 +112,7 @@
 | `/meteori18n reload` | 與遊戲內切換語言完全一致地重新載入並套用三套翻譯（強制重新載入標準語言檔案，繞過冪等去重，可按需熱載入遊戲外修改的 `zh_cn.json`），並重建聊天前綴、重新整理開啟中的 GUI/HUD 編輯器 |
 | `/meteori18n info` | 顯示目前載入的語言代碼、翻譯來源（jar / folder）與已載入翻譯鍵數 |
 | `/meteori18n load <jar\|folder> <auto\|xx_xx>` | 設定翻譯來源與語言（`auto` 跟隨遊戲語言），寫入 `meteori18n/config.json` 並立即重新載入 |
+| `/meteori18n autoclear <miss\|add> [true\|false]` | 檢視/設定啟動時是否清空 `meteori18n/miss` 或 `meteori18n/add`（無參數時顯示目前值） |
 
 **說明：**
 - 聊天輸出統一走 `meteori18n.*` 標準語言鍵（如 `reload.success` 等），不再硬編碼中文
