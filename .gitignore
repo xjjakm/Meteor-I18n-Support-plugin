@@ -36,3 +36,7 @@ bin/
 
 run/
 aaa-temp/
+
+# devcontainer
+
+.devcontainer/
