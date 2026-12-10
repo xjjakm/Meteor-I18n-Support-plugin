@@ -1,8 +1,5 @@
 package com.yalu.addon;
 
-import com.google.gson.Gson;
-import com.google.gson.GsonBuilder;
-import com.google.gson.JsonObject;
 import com.yalu.addon.util.LangStorage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.locale.Language;
@@ -12,18 +9,15 @@ import net.minecraft.server.packs.resources.ResourceManager;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import java.io.BufferedWriter;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.*;
 import java.util.function.BiConsumer;
 
 public class Translator {
     private static final Logger LOGGER = LoggerFactory.getLogger(Translator.class);
-    private final JsonObject langJson = new JsonObject();
     private Map<String, String> currentLangStrings;
     /** 记录已加载语言代码的签名，语言未变化时跳过重复 reload */
     private String loadedLangSignature;
@@ -31,11 +25,20 @@ public class Translator {
     private volatile List<String> loadedLangCodes = List.of();
     private volatile String loadedSource = LangStorage.SOURCE_JAR;
     private volatile int loadedKeyCount;
-    /** 已记入 lang.json 的缺失键集合，避免渲染路径（下拉框、按钮每帧）反复刷盘 */
+    /** 已记入 miss 文件的缺失键集合，避免渲染路径（下拉框、按钮每帧）反复刷盘 */
     private final Set<String> recordedMissingKeys = Collections.synchronizedSet(new HashSet<>());
+    /** meteori18n/miss/xx_xx.json 的内容：en_us 中目标语言缺失的键 + 运行期新键。 */
+    private final LinkedHashMap<String, String> missEntries = new LinkedHashMap<>();
+    /** 当前 miss 文件对应的语言代码；切换语言后从头记录。 */
+    private volatile String missLangCode;
+    /**
+     * miss 基准（en_us 缺失键快照）是否已写入。基准写入完成前不记录运行期缺失键，
+     * 避免把键写进尚未建立的 miss 文件（例如刚切到没有目标语言文件的语言时）。
+     */
+    private volatile boolean missBaseReady;
 
     /**
-     * 只读查询翻译：命中返回译文，未命中返回 fallback，不写 lang.json。
+     * 只读查询翻译：命中返回译文，未命中返回 fallback，不写 miss 文件。
      * 用于渲染路径（如下拉框每帧文本），避免缺失键反复写盘。
      */
     public String get(String key, String fallback) {
@@ -60,13 +63,19 @@ public class Translator {
     }
 
     /**
-     * 记录缺失键到 lang.json。渲染路径（下拉框、按钮每帧）会频繁以同一键查询，
-     * 只在第一次见到该缺失键时写入一次，避免每帧写盘。
-     * 命中返回译文；未命中时写入 lang.json 并返回 fallback。
+     * 记录缺失键到 meteori18n/miss/当前语言.json。渲染路径（下拉框、按钮每帧）会频繁以
+     * 同一键查询，只在第一次见到该缺失键时写入一次，避免每帧写盘。
+     * 命中返回译文；未命中时记录并返回 fallback。
      */
     public String recordMissing(String key, String fallback) {
         if (!this.recordedMissingKeys.add(key)) return get(key, fallback);
-        return this.Translate(key, fallback);
+        String value = this.currentLangStrings != null ? this.currentLangStrings.get(key) : null;
+        if (value != null) return value;
+        if (!recordMissingEntry(key, fallback)) {
+            // miss 基准尚未写入完成（启动早期），允许稍后再次尝试记录
+            this.recordedMissingKeys.remove(key);
+        }
+        return fallback;
     }
 
     public String Translate(String key,String name) {
@@ -76,18 +85,36 @@ public class Translator {
         String value = this.currentLangStrings.get(key);
         if(value != null){
             return value;
-        }else{
-            Gson gson = new GsonBuilder().setPrettyPrinting().create();
-            langJson.addProperty(key,name);
-            LOGGER.info("[MeteorTranslation] Missing key written to lang.json: {}", key);
-            Path path = Paths.get("lang.json");
-            try (BufferedWriter writer = Files.newBufferedWriter(path)) {
-                gson.toJson(langJson, writer);
-            } catch (IOException e) {
-                LOGGER.error("[MeteorTranslation] Failed to write lang.json: {}", e.toString());
-            }
         }
+        recordMissingEntry(key, name);
         return name;
+    }
+
+    /** 把运行期缺失键追加到 miss 文件；基准未就绪时不记录，返回是否已记录。 */
+    private boolean recordMissingEntry(String key, String name) {
+        if (!missBaseReady || missLangCode == null) return false;
+        synchronized (missEntries) {
+            if (missEntries.containsKey(key)) return true;
+            missEntries.put(key, name);
+            writeMissFile();
+        }
+        LOGGER.info("[MeteorTranslation] Missing key written to miss/{}: {}", missLangCode, key);
+        return true;
+    }
+
+    /** 覆盖写入当前语言的 miss 文件；内容为空时删除残留文件。 */
+    private void writeMissFile() {
+        Path file = LangStorage.missFile(missLangCode);
+        if (file == null) return;
+        try {
+            if (missEntries.isEmpty()) {
+                Files.deleteIfExists(file);
+            } else {
+                LangStorage.writeLanguageFile(file, missEntries);
+            }
+        } catch (IOException e) {
+            LOGGER.error("[MeteorTranslation] Failed to write miss file {}: {}", file, e.toString());
+        }
     }
 
 
@@ -104,6 +131,8 @@ public class Translator {
 
     private void reload(ResourceManager manager, boolean force)
     {
+        // 启动时按配置清空 miss/add 目录（一次性，早于 miss 基准写入）
+        LangStorage.clearGeneratedOnStart();
         // 首次加载时把 jar 内语言文件复制/合并到外部目录（meteori18n/lang）
         LangStorage.syncJarToFolder(manager);
 
@@ -135,10 +164,81 @@ public class Translator {
         this.loadedSource = source;
         this.loadedKeyCount = targetLangStrings.size();
 
+        // 重算 miss 基准期间暂停记录运行期缺失键，基准写完后再继续
+        missBaseReady = false;
+        // 写 miss/add 记录（以 jar 内 en_us 为基准）
+        updateMissAndAdd(manager, statLangCode, targetLangStrings);
+
         LOGGER.info("[MeteorTranslation] Translation load complete: source={}, languages={}, keys={} (target={})",
             source, String.join(", ", loadedLangCodes), loadedKeyCount, statLangCode);
         // 按键前缀分类统计翻译键数量（Button / Category / Dropdown / Gui / Module / Setting / Tab / mixinButton 等），便于观察各分类规模
         LOGGER.info("[MeteorTranslation] Translation keys by category: {}", summarizeCategories(targetLangStrings));
+    }
+
+    /**
+     * 按当前语言重算 miss/add 文件：
+     * <ul>
+     *   <li>miss/xx_xx.json：jar 内 en_us 有、目标语言没有的键（目标语言文件不存在时即完整 en_us），
+     *       运行期新键继续追加在同一对象内；切换语言后从头记录。</li>
+     *   <li>add/xx_xx.json：目标语言文件相对 jar 内 en_us 多出的键。</li>
+     * </ul>
+     */
+    private void updateMissAndAdd(ResourceManager manager, String targetCode, Map<String, String> targetStrings) {
+        LinkedHashMap<String, String> enUs = LangStorage.readJar(manager, "en_us");
+        if (enUs == null) {
+            LOGGER.warn("[MeteorTranslation] jar en_us not found, skip miss/add generation");
+            return;
+        }
+
+        LinkedHashMap<String, String> miss = new LinkedHashMap<>();
+        for (Map.Entry<String, String> entry : enUs.entrySet()) {
+            if (!targetStrings.containsKey(entry.getKey())) miss.put(entry.getKey(), entry.getValue());
+        }
+
+        int missingCount;
+        synchronized (missEntries) {
+            boolean switched = !targetCode.equals(missLangCode);
+            if (switched) {
+                // 切换语言：清空运行期记录，从头开始
+                missEntries.clear();
+                recordedMissingKeys.clear();
+                missLangCode = targetCode;
+            } else {
+                // 同一语言重载：保留 en_us 中不存在、但运行期记录过的新键
+                for (Map.Entry<String, String> entry : missEntries.entrySet()) {
+                    if (!enUs.containsKey(entry.getKey())) miss.put(entry.getKey(), entry.getValue());
+                }
+            }
+            missEntries.clear();
+            missEntries.putAll(miss);
+            missingCount = missEntries.size();
+            missBaseReady = true;
+            writeMissFile();
+        }
+
+        LinkedHashMap<String, String> add = new LinkedHashMap<>();
+        for (Map.Entry<String, String> entry : targetStrings.entrySet()) {
+            if (!enUs.containsKey(entry.getKey())) add.put(entry.getKey(), entry.getValue());
+        }
+        writeAddFile(targetCode, add);
+
+        LOGGER.info("[MeteorTranslation] Miss/add updated: target={}, enUs={}, missing={}, added={} (miss file={})",
+            targetCode, enUs.size(), missingCount, add.size(), LangStorage.missFile(targetCode));
+    }
+
+    /** 覆盖写入 add 文件；没有新增键时删除残留文件。 */
+    private void writeAddFile(String targetCode, Map<String, String> add) {
+        Path file = LangStorage.addFile(targetCode);
+        if (file == null) return;
+        try {
+            if (add.isEmpty()) {
+                Files.deleteIfExists(file);
+            } else {
+                LangStorage.writeLanguageFile(file, add);
+            }
+        } catch (IOException e) {
+            LOGGER.error("[MeteorTranslation] Failed to write add file {}: {}", file, e.toString());
+        }
     }
 
     /** 用于键数统计的语言代码：列表末尾即目标语言（仅 en_us 时就是 en_us）。 */

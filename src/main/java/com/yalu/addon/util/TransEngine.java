@@ -13,7 +13,7 @@ import static com.yalu.addon.TranslateAddon.TRANSLATOR;
 
 /**
  * 唯一翻译引擎：按 {@link KeyBuilder} 的键规则查询标准语言文件，并返回写回 Meteor 对象的文本。
- * 未命中的键会由 Translator 记录进 lang.json。
+ * 未命中的键会由 Translator 记录进 meteori18n/miss/当前语言.json。
  */
 public final class TransEngine {
     private TransEngine() {}

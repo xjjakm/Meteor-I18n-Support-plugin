@@ -33,8 +33,10 @@ import java.util.Map;
  * 目录结构与游戏运行目录一致：
  * <pre>
  * meteori18n/
- *   config.json      —— {"source":"jar|folder","language":"auto|xx_xx"}
+ *   config.json      —— {"source":"jar|folder","language":"auto|xx_xx","autoClearMiss":true,"autoClearAdd":true}
  *   lang/xx_xx.json  —— 外部语言文件（首次启动时由 jar 内语言文件复制而来）
+ *   miss/xx_xx.json  —— 缺失键清单（en_us 有而目标语言缺的键 + 运行期新键）
+ *   add/xx_xx.json   —— 目标语言相对 jar 内 en_us 多出的键
  * </pre>
  */
 public final class LangStorage {
@@ -53,12 +55,18 @@ public final class LangStorage {
     public static final class Config {
         public String source = SOURCE_JAR;
         public String language = LANG_AUTO;
+        /** 启动时是否清空 meteori18n/miss。用包装类型以兼容旧配置缺失该字段的情况（默认 true）。 */
+        public Boolean autoClearMiss = Boolean.TRUE;
+        /** 启动时是否清空 meteori18n/add。 */
+        public Boolean autoClearAdd = Boolean.TRUE;
     }
 
     private static final Config CONFIG = new Config();
     private static boolean configLoaded;
     /** 是否已把 jar 内语言文件同步到外部目录（每次启动仅一次）。 */
     private static boolean jarSynced;
+    /** 是否已按配置清空 miss/add 目录（每次启动仅一次）。 */
+    private static boolean startupCleared;
 
     private LangStorage() {}
 
@@ -82,6 +90,30 @@ public final class LangStorage {
     public static Path configPath() {
         Path root = rootDir();
         return root != null ? root.resolve("config.json") : null;
+    }
+
+    /** 缺失键记录目录 meteori18n/miss。 */
+    public static Path missDir() {
+        Path root = rootDir();
+        return root != null ? root.resolve("miss") : null;
+    }
+
+    /** 新增键记录目录 meteori18n/add。 */
+    public static Path addDir() {
+        Path root = rootDir();
+        return root != null ? root.resolve("add") : null;
+    }
+
+    /** meteori18n/miss/xx_xx.json；语言代码未知时返回 null。 */
+    public static Path missFile(String code) {
+        Path dir = missDir();
+        return dir != null && code != null && !code.isEmpty() ? dir.resolve(code + ".json") : null;
+    }
+
+    /** meteori18n/add/xx_xx.json；语言代码未知时返回 null。 */
+    public static Path addFile(String code) {
+        Path dir = addDir();
+        return dir != null && code != null && !code.isEmpty() ? dir.resolve(code + ".json") : null;
     }
 
     /** 外部语言目录的字符串形式，供聊天/日志展示；不可用时返回 "-"。 */
@@ -119,6 +151,8 @@ public final class LangStorage {
             if (loaded != null) {
                 if (isValidSource(loaded.source)) CONFIG.source = loaded.source;
                 if (isValidLanguage(loaded.language)) CONFIG.language = loaded.language.trim().toLowerCase(Locale.ROOT);
+                if (loaded.autoClearMiss != null) CONFIG.autoClearMiss = loaded.autoClearMiss;
+                if (loaded.autoClearAdd != null) CONFIG.autoClearAdd = loaded.autoClearAdd;
             }
             LOGGER.info("[MeteorTranslation] Loaded config from {}: source={}, language={}", path, CONFIG.source, CONFIG.language);
         } catch (Exception e) {
@@ -157,6 +191,29 @@ public final class LangStorage {
         if (language == null) return false;
         String lang = language.trim().toLowerCase(Locale.ROOT);
         return LANG_AUTO.equals(lang) || lang.matches("[a-z]{2,5}(_[a-z0-9]{2,8})?");
+    }
+
+    /** 启动时是否清空 meteori18n/miss（默认 true）。 */
+    public static boolean autoClearMiss() {
+        return !Boolean.FALSE.equals(config().autoClearMiss);
+    }
+
+    /** 启动时是否清空 meteori18n/add（默认 true）。 */
+    public static boolean autoClearAdd() {
+        return !Boolean.FALSE.equals(config().autoClearAdd);
+    }
+
+    /** 设置启动清空开关并落盘；target 仅支持 miss / add。 */
+    public static synchronized void setAutoClear(String target, boolean value) {
+        if ("miss".equals(target)) {
+            CONFIG.autoClearMiss = value;
+        } else if ("add".equals(target)) {
+            CONFIG.autoClearAdd = value;
+        } else {
+            throw new IllegalArgumentException("Unknown target: " + target);
+        }
+        saveConfig();
+        LOGGER.info("[MeteorTranslation] Config updated: autoClear{}={}, file={}", target, value, configPath());
     }
 
     // --- jar / 外部文件 ---
@@ -199,6 +256,65 @@ public final class LangStorage {
             LOGGER.error("[MeteorTranslation] Failed to read external lang file {}: {}", file, e.toString());
             return null;
         }
+    }
+
+    /** 读取 jar 内置语言文件（合并资源栈）；资源不存在返回 null。 */
+    public static LinkedHashMap<String, String> readJar(ResourceManager manager, String code) {
+        if (manager == null) return null;
+        List<Resource> stack = manager.getResourceStack(langId(code));
+        if (stack.isEmpty()) return null;
+        LinkedHashMap<String, String> map = new LinkedHashMap<>();
+        for (Resource resource : stack) {
+            try (InputStream in = resource.open()) {
+                map.putAll(readJson(in));
+            } catch (IOException e) {
+                LOGGER.error("[MeteorTranslation] Failed to read jar lang file {} from pack {}: {}",
+                    code, resource.sourcePackId(), e.toString());
+            }
+        }
+        return map;
+    }
+
+    /**
+     * 启动时按配置清空 miss/add 目录（每次启动仅执行一次）。
+     * 未就绪（Minecraft 尚未创建）时直接返回，等下一次调用再执行。
+     */
+    public static synchronized void clearGeneratedOnStart() {
+        if (startupCleared || rootDir() == null) return;
+        startupCleared = true;
+        if (autoClearMiss()) {
+            int removed = clearDirectory(missDir());
+            LOGGER.info("[MeteorTranslation] Cleared miss dir on startup: {}, removed={}", missDir(), removed);
+        }
+        if (autoClearAdd()) {
+            int removed = clearDirectory(addDir());
+            LOGGER.info("[MeteorTranslation] Cleared add dir on startup: {}, removed={}", addDir(), removed);
+        }
+    }
+
+    /** 删除目录下所有 .json 文件（保留目录本身），返回删除数量。 */
+    public static int clearDirectory(Path dir) {
+        if (dir == null || !Files.isDirectory(dir)) return 0;
+        int removed = 0;
+        try (var stream = Files.list(dir)) {
+            for (Path file : stream.toList()) {
+                if (!file.getFileName().toString().endsWith(".json")) continue;
+                try {
+                    if (Files.deleteIfExists(file)) removed++;
+                } catch (IOException e) {
+                    LOGGER.error("[MeteorTranslation] Failed to delete {}: {}", file, e.toString());
+                }
+            }
+        } catch (IOException e) {
+            LOGGER.error("[MeteorTranslation] Failed to list dir {}: {}", dir, e.toString());
+        }
+        return removed;
+    }
+
+    /** 把键值对写入指定 JSON 文件（自动创建父目录）。 */
+    public static void writeLanguageFile(Path file, Map<String, String> entries) throws IOException {
+        Files.createDirectories(file.getParent());
+        writeJson(file, entries);
     }
 
     /** 外部目录内已存在的语言代码（用于命令补全），按字母序。 */

@@ -5213,8 +5213,12 @@
   "hud_preset.Meteor.text.weather.name": "Weather",
   "hud_preset.Meteor.text.world_time.name": "World time",
 
+  "meteori18n.autoclear.invalid": "Value must be true or false",
+  "meteori18n.autoclear.set": "Startup auto-clear for %s set to %s",
+  "meteori18n.autoclear.show": "Startup auto-clear for %s: %s",
   "meteori18n.bound-to": "Bound to (highlight)%s(default).",
   "meteori18n.help": "Meteor I18n help",
+  "meteori18n.help.autoclear": "/meteori18n autoclear <miss|add> [true|false] - Show/set whether to clear miss/add directory on startup",
   "meteori18n.help.help": "/meteori18n help - Display help",
   "meteori18n.help.info": "/meteori18n info - Show current language, source and loaded key count",
   "meteori18n.help.load": "/meteori18n load <jar|folder> <auto|xx_xx> - Set translation source and language (saved to meteori18n/config.json)",

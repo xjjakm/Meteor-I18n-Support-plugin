@@ -145,7 +145,7 @@ public class TranslateAddon extends MeteorAddon {
     /**
      * 翻译 Meteor 及其它 addon GUI 中硬编码的字面量（按钮、标签、标题等）。
      * 仅走标准语言文件系统的通用键 Gui.Meteor.{name}，不做任何映射回退。
-     * 未命中且为英文时写入 lang.json（去重），并原样返回文本。
+     * 未命中且为英文时写入 miss 文件（去重），并原样返回文本。
      */
     public static String gui(String text) {
         return guiWithKeyPrefix("Gui.Meteor.", text);

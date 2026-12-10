@@ -72,6 +72,37 @@ public class MeteorI18nCommand {
                             load(StringArgumentType.getString(context, "source"),
                                 StringArgumentType.getString(context, "language"));
                             return SINGLE_SUCCESS;
+                        }))))
+            .then(literal("autoclear")
+                .then(literal("miss")
+                    .executes(context -> {
+                        showAutoClear("miss");
+                        return SINGLE_SUCCESS;
+                    })
+                    .then(argument("value", StringArgumentType.word())
+                        .suggests((context, builder) -> {
+                            builder.suggest("true");
+                            builder.suggest("false");
+                            return builder.buildFuture();
+                        })
+                        .executes(context -> {
+                            setAutoClear("miss", StringArgumentType.getString(context, "value"));
+                            return SINGLE_SUCCESS;
+                        })))
+                .then(literal("add")
+                    .executes(context -> {
+                        showAutoClear("add");
+                        return SINGLE_SUCCESS;
+                    })
+                    .then(argument("value", StringArgumentType.word())
+                        .suggests((context, builder) -> {
+                            builder.suggest("true");
+                            builder.suggest("false");
+                            return builder.buildFuture();
+                        })
+                        .executes(context -> {
+                            setAutoClear("add", StringArgumentType.getString(context, "value"));
+                            return SINGLE_SUCCESS;
                         }))));
     }
 
@@ -94,6 +125,35 @@ public class MeteorI18nCommand {
         if (LangStorage.SOURCE_FOLDER.equals(loadedSource)) {
             send("meteori18n.info.folder", LangStorage.langDirDisplay());
         }
+    }
+
+    /** 显示启动时是否清空指定目录（miss/add）。 */
+    private static void showAutoClear(String target) {
+        boolean value = "miss".equals(target) ? LangStorage.autoClearMiss() : LangStorage.autoClearAdd();
+        send("meteori18n.autoclear.show", target, String.valueOf(value));
+    }
+
+    /** 设置启动清空开关：/meteori18n autoclear <miss|add> <true|false>。 */
+    private static void setAutoClear(String target, String value) {
+        Boolean parsed = parseBoolean(value);
+        if (parsed == null) {
+            sendError("meteori18n.autoclear.invalid");
+            return;
+        }
+        try {
+            LangStorage.setAutoClear(target, parsed);
+            send("meteori18n.autoclear.set", target, String.valueOf(parsed));
+        } catch (Exception e) {
+            sendError("meteori18n.autoclear.error", e.getMessage() == null ? e.toString() : e.getMessage());
+        }
+    }
+
+    private static Boolean parseBoolean(String value) {
+        if (value == null) return null;
+        String v = value.trim().toLowerCase(Locale.ROOT);
+        if ("true".equals(v) || "on".equals(v) || "1".equals(v)) return Boolean.TRUE;
+        if ("false".equals(v) || "off".equals(v) || "0".equals(v)) return Boolean.FALSE;
+        return null;
     }
 
     /** 设置翻译来源与语言，落盘后立即重载。 */
@@ -145,6 +205,7 @@ public class MeteorI18nCommand {
         send("meteori18n.help.reload");
         send("meteori18n.help.info");
         send("meteori18n.help.load");
+        send("meteori18n.help.autoclear");
     }
 
     /** 发送一条带本地化前缀的普通聊天消息。 */

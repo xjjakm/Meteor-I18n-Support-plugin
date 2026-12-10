@@ -170,12 +170,12 @@ public final class LanguageRefresh {
     }
 
     /**
-     * 记录下拉框所有候选值的缺失翻译键，避免必须逐个点开下拉框才会写入 lang.json。
+     * 记录下拉框所有候选值的缺失翻译键，避免必须逐个点开下拉框才会写入 miss 文件。
      * 这里通过设置的数据模型静态枚举（而非等待界面渲染——渲染只发生在打开界面时）：
      * - EnumSetting：遍历全部枚举常量，选项文本即 value.toString()；
      * - ProvidedStringSetting：遍历 supplier 提供的候选字符串。
      * 统一走 dropdown()，与 WMeteorDropdown 渲染路径生成的键完全一致（dropdown.{baseFormat}），
-     * 因此启动时即可把这些缺失键写入 lang.json。
+     * 因此启动时即可把这些缺失键写入 miss 文件。
      */
     private static void recordDropdownValues(Setting<?> setting) {
         try {

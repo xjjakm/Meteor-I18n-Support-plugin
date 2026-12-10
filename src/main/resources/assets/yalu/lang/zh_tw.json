@@ -5213,8 +5213,12 @@
   "hud_preset.Meteor.text.weather.name": "天氣",
   "hud_preset.Meteor.text.world_time.name": "世界時間",
 
+  "meteori18n.autoclear.invalid": "取值只能是 true 或 false",
+  "meteori18n.autoclear.set": "啟動時清空 %s 目錄已設為 %s",
+  "meteori18n.autoclear.show": "啟動時清空 %s 目錄: %s",
   "meteori18n.bound-to": "已繫結至 (highlight)%s(default)。",
   "meteori18n.help": "Meteor I18n 幫助",
+  "meteori18n.help.autoclear": "/meteori18n autoclear <miss|add> [true|false] - 檢視/設定啟動時是否清空 miss/add 目錄",
   "meteori18n.help.help": "/meteori18n help - 顯示幫助資訊",
   "meteori18n.help.info": "/meteori18n info - 顯示目前語言、來源與已載入鍵數",
   "meteori18n.help.load": "/meteori18n load <jar|folder> <auto|xx_xx> - 設定翻譯來源與語言（儲存到 meteori18n/config.json）",
