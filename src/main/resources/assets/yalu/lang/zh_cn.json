@@ -5185,7 +5185,7 @@
   "about.thisplugin.desc": "插件描述：为Meteor客户端或其他插件添加了语言文件支持，本版本是复刻版本",
   "about.thisplugin.free": "本插件完全免费且开源，请勿用于商业用途，且不要上当受骗",
   "about.thisplugin.langfile": "如果发现插件翻译不全或出现未翻译的问题请查看 meteori18n/miss 文件夹下对应语言的文件或自行翻译或上报到github",
-  "about.thisplugin.othertranslators": "简体中文译者：kono_yalu,noob-xiaoyu,chxjj",
+  "about.thisplugin.othertranslators": "简体中文译者：kono_yalu,Sakiora(疑似跑路),chxjj",
   "about.thisplugin.repo": "点我跳转插件仓库",
   "about.thisplugin.untranslated": "注意！如果有发现功能名称后面有'[!]'的情况，则说明这个功能尚未翻译，请自行翻译",
   "about.thisplugin.version": "汉化插件版本：%s",
