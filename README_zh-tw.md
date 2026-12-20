@@ -138,10 +138,10 @@ Wurst用戶端提供語言檔案I18n支援思路
 
 ### 效果圖
 
-![Meteor 主題主介面](docs/zh_cn/26.3-Meteor-main.png)
+![Meteor 主題主介面](docs/zh_tw/26.3-Meteor-main.png)
 
-![Meteor 主題 KillAura](docs/zh_cn/26.3-Meteor-killura.png)
+![Meteor 主題 KillAura](docs/zh_tw/26.3-Meteor-killura.png)
 
-![Catppuccin 主題主介面](docs/zh_cn/26.3-Catppuccin-main.png)
+![Catppuccin 主題主介面](docs/zh_tw/26.3-Catppuccin-main.png)
 
-![Catppuccin 主題 KillAura](docs/zh_cn/26.3-Catppuccin-killura.png)
+![Catppuccin 主題 KillAura](docs/zh_tw/26.3-Catppuccin-killura.png)
