@@ -15,6 +15,12 @@
 
 > 本仓库现开放接受问题报告(issues)和拉取请求(pull requests)，从本仓库下载的mod的bug和翻译问题请务必提交到本仓库，因为这个分支的代码和yalu的差别非常大。
 
+### 26.4 开发分支
+
+本分支用于 Minecraft 26.4 / 26.4.1 适配，使用 [meteor-client的mc-update/c8e92db的 Github Actions 构建](https://github.com/MeteorDevelopment/meteor-client/actions/runs/50124260040) 作为依赖。
+
+**开发中版本，不代表最终品质。**
+
 #### 这个插件为Meteor本体添加了lang语言文件支持，使大部分文字可以进行非硬编码更改
 #### 这个复刻添加了繁體中文(台灣)语言支持,且只支持最新版本
 ### 怎么用？
@@ -42,13 +48,13 @@
 
 **原理：** 通过 Minecraft 的 `ResourceManager` 加载标准 JSON 语言文件，建立 `key → 翻译` 的 HashMap。各类 Mixin 在对象初始化时调用 `TRANSLATOR.Translate(key, fallbackName)` 替换字段（如 `title`、`description`、`name`）。
 
-**覆盖范围（共 5283 条键，三份语言文件一致）：**
+**覆盖范围（共 5284 条键，三份语言文件一致）：**
 
 | 前缀 | 键数 | 覆盖内容 |
 | ---- | ---- | -------- |
 | `Module` | 725 | 模块名、模块描述、设置分组名（含 Meteor+ / Meteor-I18n-Support） |
 | `Setting` | 3240 | 设置名与描述（含 Meteor+、HUD / Config / GUI 主题的独立设置） |
-| `Gui` | 611 | 通用 GUI 文本、标签、分节标题、占位符 |
+| `Gui` | 612 | 通用 GUI 文本、标签、分节标题、占位符 |
 | `Dropdown` | 340 | 下拉框选项（Meteor 与 Catppuccin 主题） |
 | `font` | 108 | 字体选择界面的字体名、字体类型与 Select 按钮 |
 | `Command` | 86 | 43 条命令 × 标题/描述（Meteor 39 + Meteor+ 4） |
