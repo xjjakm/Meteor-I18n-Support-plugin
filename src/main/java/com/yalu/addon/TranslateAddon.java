@@ -11,6 +11,7 @@ import com.yalu.addon.util.TransUtil;
 import meteordevelopment.meteorclient.MeteorClient;
 import meteordevelopment.meteorclient.addons.GithubRepo;
 import meteordevelopment.meteorclient.addons.MeteorAddon;
+import meteordevelopment.meteorclient.gui.screens.settings.FontFaceSettingScreen;
 import meteordevelopment.meteorclient.settings.SettingGroup;
 import meteordevelopment.meteorclient.systems.accounts.Account;
 import meteordevelopment.meteorclient.systems.accounts.Accounts;
@@ -72,7 +73,7 @@ public class TranslateAddon extends MeteorAddon {
                 }
             });
 
-        // Translate the I18n category created during <clinit> (when MC was null)
+        // 翻译 <clinit> 阶段（此时 MC 仍为 null）创建的 I18n 分类
         LOG.info("[MeteorTranslation] Trying reload in onInitialize...");
         if (getMC() != null && getMC().getResourceManager() != null) {
             reloadTranslations("onInitialize", getMC());
@@ -80,7 +81,7 @@ public class TranslateAddon extends MeteorAddon {
             LOG.warn("[MeteorTranslation] SKIP onInitialize reload: MC or resourceManager is null");
         }
 
-        // Modules
+        // 模块
         Modules.get().add(new AboutThisPlugin());
 
         // 使用 Fabric Command API 挂载 /meteori18n 命令（help / reload / info / load）
@@ -144,11 +145,61 @@ public class TranslateAddon extends MeteorAddon {
 
     /**
      * 翻译 Meteor 及其它 addon GUI 中硬编码的字面量（按钮、标签、标题等）。
-     * 仅走标准语言文件系统的通用键 Gui.Meteor.{name}，不做任何映射回退。
+     * 默认走标准语言文件系统的通用键 Gui.Meteor.{name}；
+     * FontFaceSettingScreen 构建期间改用 font.Meteor.{name}。
      * 未命中且为英文时写入 miss 文件（去重），并原样返回文本。
      */
     public static String gui(String text) {
+        if (fontScreenDepth > 0) return guiWithKeyPrefix("font.Meteor.", text);
+        // 字体选择界面打开期间（包括每帧渲染路径），统一用 font.Meteor.* 翻译，
+        // 不再回落到 Gui.Meteor.*。
+        if (isFontScreenOpen()) return guiWithKeyPrefix("font.Meteor.", text);
+        if (text != null && hasAsciiLetter(text)) {
+            // 渲染路径（每帧）会在 fontScreenDepth 归零后再次把标签文本送进 gui()，
+            // 若该文本已在字体上下文里按 font.Meteor.* 处理过，就不再回落到 Gui.Meteor.*。
+            if (fontTexts.contains(text)) return text;
+            // 兜底：即使标签是在字体上下文之外构建的，只要已有 font.Meteor.* 译文就优先使用。
+            String fontValue = TRANSLATOR.get("font.Meteor." + TransUtil.baseFormat(text), null);
+            if (fontValue != null) return fontValue;
+        }
         return guiWithKeyPrefix("Gui.Meteor.", text);
+    }
+
+    /** 当前是否停留在字体选择界面（FontFaceSettingScreen）。 */
+    private static boolean isFontScreenOpen() {
+        Minecraft mc = getMC();
+        return mc != null && mc.gui.screen() instanceof FontFaceSettingScreen;
+    }
+
+    /** 是否包含 ASCII 字母（用于快速跳过纯中文/数字文本）。 */
+    private static boolean hasAsciiLetter(String text) {
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            if ((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z')) return true;
+        }
+        return false;
+    }
+
+    /** 已在字体上下文（FontFaceSettingScreen / fontW）中按 font.Meteor.* 处理过的原始文本。 */
+    private static final java.util.Set<String> fontTexts = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    /**
+     * FontFaceSettingScreen 专用入口：键前缀 font.Meteor.（字体名、界面标题等），
+     * 与通用 Gui.Meteor.* 命名空间区分。
+     */
+    public static String font(String text) {
+        return guiWithKeyPrefix("font.Meteor.", text);
+    }
+
+    /** 当前处于 FontFaceSettingScreen 的构造/刷新过程中，gui() 据此改用 font.Meteor. 前缀。 */
+    private static int fontScreenDepth;
+
+    public static void enterFontScreen() {
+        fontScreenDepth++;
+    }
+
+    public static void exitFontScreen() {
+        fontScreenDepth = Math.max(0, fontScreenDepth - 1);
     }
 
     /**
@@ -223,6 +274,7 @@ public class TranslateAddon extends MeteorAddon {
 
     private static String guiWithKeyPrefix(String keyPrefix, String text) {
         if (text == null || text.isEmpty()) return text;
+        if ("font.Meteor.".equals(keyPrefix)) fontTexts.add(text);
 
         // 处理含动态数字的格式化串：数字可能变化，把数字占位后按模板查翻译，再把数字还原。
         // 例如 "(0 selected)" → 模板 "(N selected)" → 查 Gui.Meteor._n_selected 或 meteori18n.selected-template，
