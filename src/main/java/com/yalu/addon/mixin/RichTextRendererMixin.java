@@ -179,7 +179,7 @@ public abstract class RichTextRendererMixin implements TextRenderer {
                     .attachments(Minecraft.getInstance().gameRenderer.mainRenderTarget())
                     .pipeline(MeteorRenderPipelines.UI_TEXT)
                     .mesh(mesh)
-                    .sampler("u_Texture", fontFix.texture.getTextureView(), fontFix.texture.getSampler())
+                    .sampler("u_Texture", fontFix.texture)
                     .end();
         }
 

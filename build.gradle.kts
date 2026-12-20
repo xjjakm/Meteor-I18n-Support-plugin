@@ -14,6 +14,11 @@ repositories {
     maven {
         name = "Fabric"
         url = uri("https://maven.fabricmc.net/")
+        content {
+            // Fabric API 与 Fabric Loader 只从 Fabric 官方仓库下载
+            includeGroup("net.fabricmc")
+            includeGroup("net.fabricmc.fabric-api")
+        }
     }
 
     maven {
@@ -43,8 +48,8 @@ dependencies {
     implementation("net.fabricmc:fabric-loader:${property("loader_version") as String}")
     implementation("net.fabricmc.fabric-api:fabric-api:${property("fabric_api_version") as String}")
 
-    // Meteor（26.4 暂无公开快照，使用本地构建的 jar）
-    implementation(files("libs/meteor-client-26.4-local.jar"))
+    // Meteor（26.4 暂无公开快照，使用官方构建的 jar）
+    implementation(files("libs/meteor-client-26.4-c8e92db.jar"))
 
     // Catppuccin (for RichTextRenderer Mixin)
     implementation("maven.modrinth:catppuccin-theme-addon:${property("catppuccin_version") as String}")
