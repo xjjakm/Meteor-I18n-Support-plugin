@@ -26,7 +26,7 @@
 - !!! This addon has fairly strict requirements on the game version.
 - !!! This addon has not been thoroughly tested; when used together with other addons there is a small chance of conflicts. If the game crashes, try removing this addon, or submit a bug report.
 - !!! This addon is now compatible with [Catppuccin addon](https://github.com/X-C-0/catppuccin-addon) and [Meteor+](https://github.com/MeteorClientPlus/MeteorPlus). If you encounter issues caused by running together with these two addons, please report them.
-- !!! This addon can also support other Meteor addons: move the content of the `lang.json` file at the root of the version folder into the corresponding language file (`assets/.../lang/XX_XX.json`).
+- !!! This addon can also support other Meteor addons: untranslated text encountered at runtime is recorded to `meteori18n/miss/xx_xx.json`; after translating it, put it into `meteori18n/lang/xx_xx.json`.
 - !!! This addon does not adapt to already-localized Meteor clients by default.
 - !!! [MeteorCN](https://github.com/dingzhen-vape/MeteorCN) will no longer be updated.
 
@@ -42,19 +42,20 @@ Translation method: Translator language file system (standard key-value)
 
 **How it works:** Standard JSON language files are loaded through Minecraft's `ResourceManager`, building a `key → translation` HashMap. Various Mixins call `TRANSLATOR.Translate(key, fallbackName)` when objects are initialized to replace fields (e.g. `title`, `description`, `name`).
 
-**Coverage (5225 keys in total, identical across the three language files):**
+**Coverage (5283 keys in total, identical across the three language files):**
 
 | Prefix | Keys | Content |
 | ---- | ---- | ------- |
 | `Module` | 725 | Module names, descriptions, setting group names (incl. Meteor+ / Meteor-I18n-Support) |
-| `Setting` | 3228 | Setting names and descriptions (incl. Meteor+, and HUD / Config / GUI theme settings) |
-| `Gui` | 697 | Generic GUI text, labels, section titles, placeholders |
-| `Dropdown` | 333 | Dropdown options (Meteor and Catppuccin themes) |
+| `Setting` | 3240 | Setting names and descriptions (incl. Meteor+, and HUD / Config / GUI theme settings) |
+| `Gui` | 611 | Generic GUI text, labels, section titles, placeholders |
+| `Dropdown` | 340 | Dropdown options (Meteor and Catppuccin themes) |
+| `font` | 108 | Font names, font types and the Select button in the font screen |
 | `Command` | 86 | 43 commands × title/description (Meteor 39 + Meteor+ 4) |
 | `Button` | 58 | Meteor GUI buttons |
 | `Hud` | 30 | 15 HUD elements × name/description |
 | `hud_preset` | 22 | HUD preset names |
-| `meteori18n` | 15 | Addon's own command output and chat prefix |
+| `meteori18n` | 32 | Addon's own command output and chat prefix |
 | `about` | 9 | About page |
 | `Category` | 8 | Module categories |
 | `Tab` | 7 | Tabs |
@@ -68,6 +69,7 @@ Translation method: Translator language file system (standard key-value)
 - HUD element: `Hud.{source}.{group}.{element}.name` / `.description`
 - HUD preset: `hud_preset.{source}.{element}.{preset}.name`
 - Category / Tab: `Category.Meteor.{category}`, `Tab.Meteor.{tab}`
+- Font: `font.Meteor.{font}`, `font.Meteor.{regular|bold|italic|bold_italic|select}`
 
 `{source}` is derived from the addon's `addon.name` (`Meteor`, `Meteor+`, `Meteor-I18n-Support`, etc.); categories and tabs always use the `Meteor` prefix.
 
@@ -77,6 +79,7 @@ Translation method: Translator language file system (standard key-value)
 - Generic GUI text: labels / section titles / placeholders / screen-drawn text (`Gui.Meteor.*`, e.g. `(Microsoft)`)
 - Meteor GUI buttons: `WButton` / `WConfirmedButton` translated at render time (`Button.Meteor.*`, e.g. Save)
 - Dropdown options: both the Meteor theme and the Catppuccin theme implementations are covered (`Dropdown.Meteor.*`, e.g. LowestDistance)
+- Font selection screen: the title, font names and render path all use `font.Meteor.*` (e.g. `font.Meteor.arial`, `font.Meteor.select`); the font value in the parent settings screen uses the same namespace, and the font-type dropdown uses `Dropdown.Meteor.regular` etc.
 - Vanilla-style injected buttons: Accounts/Proxies on the multiplayer screen, Reconnect/Auto Reconnect on the disconnect screen, Copy/Paste in books (`mixinButton.Meteor.*`)
 - Addon's own messages: command output and chat prefix (`meteori18n.*`)
 - Dynamic templates: numbered text is translated via templates without generating extra keys (e.g. `(N selected)`, `Reconnect (2.3)`)

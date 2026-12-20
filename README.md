@@ -26,7 +26,7 @@
 - ！！！本插件对游戏版本有较为严格的要求
 - ！！！本插件未进行全面的测试，与其他插件一起使用时可能小概率存在冲突，若游戏崩溃，可以尝试将本插件删除，也可以交问题报告
 - ！！！本插件现已适配 [Catppuccin addon](https://github.com/X-C-0/catppuccin-addon) 和 [Meteor+](https://github.com/MeteorClientPlus/MeteorPlus) 的相关内容，如果遇到这和两个插件一起运行而导致的的问题请上报
-- ！！！本插件可以同步支持其他Meteor插件 需要将版本文件夹根目录lang.json文件内的内容移动到相应的语言文件内（asset/.../lang/XX_XX.json）
+- ！！！本插件可以同步支持其他Meteor插件 运行时未翻译的文本会记录到 `meteori18n/miss/xx_xx.json`，翻译后放入 `meteori18n/lang/xx_xx.json` 即可
 - ！！！本插件不会默认适配已经汉化过的Meteor客户端
 - ！！！[MeteorCN](https://github.com/dingzhen-vape/MeteorCN)不会更新了
 
@@ -42,19 +42,20 @@
 
 **原理：** 通过 Minecraft 的 `ResourceManager` 加载标准 JSON 语言文件，建立 `key → 翻译` 的 HashMap。各类 Mixin 在对象初始化时调用 `TRANSLATOR.Translate(key, fallbackName)` 替换字段（如 `title`、`description`、`name`）。
 
-**覆盖范围（共 5225 条键，三份语言文件一致）：**
+**覆盖范围（共 5283 条键，三份语言文件一致）：**
 
 | 前缀 | 键数 | 覆盖内容 |
 | ---- | ---- | -------- |
 | `Module` | 725 | 模块名、模块描述、设置分组名（含 Meteor+ / Meteor-I18n-Support） |
-| `Setting` | 3228 | 设置名与描述（含 Meteor+、HUD / Config / GUI 主题的独立设置） |
-| `Gui` | 697 | 通用 GUI 文本、标签、分节标题、占位符 |
-| `Dropdown` | 333 | 下拉框选项（Meteor 与 Catppuccin 主题） |
+| `Setting` | 3240 | 设置名与描述（含 Meteor+、HUD / Config / GUI 主题的独立设置） |
+| `Gui` | 611 | 通用 GUI 文本、标签、分节标题、占位符 |
+| `Dropdown` | 340 | 下拉框选项（Meteor 与 Catppuccin 主题） |
+| `font` | 108 | 字体选择界面的字体名、字体类型与 Select 按钮 |
 | `Command` | 86 | 43 条命令 × 标题/描述（Meteor 39 + Meteor+ 4） |
 | `Button` | 58 | Meteor GUI 按钮 |
 | `Hud` | 30 | 15 个 HUD 元素 × 名称/描述 |
 | `hud_preset` | 22 | HUD 预设名称 |
-| `meteori18n` | 15 | 插件自身命令输出与聊天前缀 |
+| `meteori18n` | 32 | 插件自身命令输出与聊天前缀 |
 | `about` | 9 | 关于页面 |
 | `Category` | 8 | 模块分类 |
 | `Tab` | 7 | 标签页 |
@@ -68,6 +69,7 @@
 - HUD 元素：`Hud.{来源}.{分组}.{元素}.name` / `.description`
 - HUD 预设：`hud_preset.{来源}.{元素}.{预设}.name`
 - 分类 / 标签页：`Category.Meteor.{分类}`、`Tab.Meteor.{标签页}`
+- 字体：`font.Meteor.{字体名}`、`font.Meteor.{regular|bold|italic|bold_italic|select}`
 
 `{来源}` 由插件的 `addon.name` 推导（`Meteor`、`Meteor+`、`Meteor-I18n-Support` 等）；分类与标签页固定使用 `Meteor` 前缀。
 
@@ -77,6 +79,7 @@
 - 通用 GUI 文本：标签 / 分节标题 / 占位符 / 屏幕绘制文本（`Gui.Meteor.*`，如 `(Microsoft)` → `(正版)`）
 - Meteor GUI 按钮：`WButton` / `WConfirmedButton` 渲染期翻译（`Button.Meteor.*`，如 Save → 保存）
 - 下拉框选项：Meteor 主题与 Catppuccin 主题实现均已覆盖（`Dropdown.Meteor.*`，如 LowestDistance → 距离最近）
+- 字体选择界面：标题、字体名与渲染路径统一使用 `font.Meteor.*`（如 `font.Meteor.arial`、`font.Meteor.select`），上级设置页的字体值同样走该命名空间；字体类型下拉框使用 `Dropdown.Meteor.regular` 等
 - 原版样式注入按钮：多人游戏界面的 账号/代理、断线界面的 重新连接/自动重连、书本的 Copy/Paste（`mixinButton.Meteor.*`）
 - 插件自身消息：命令输出与聊天前缀（`meteori18n.*`）
 - 动态模板：含数字的文本按模板翻译，不生成多余键（如 `(N selected)` → `（已选 N 项）`、`Reconnect (2.3)`）
@@ -135,10 +138,10 @@ Wurst客户端提供语言文件I18n支持思路
 
 ### 效果图
 
-<img width="1919" height="1030" alt="屏幕截图 2026-08-30 170943" src="https://github.com/user-attachments/assets/2bb26046-fcc9-4a45-8609-8cb886106515" />
+![Meteor 主题主界面](docs/zh_cn/26.3-Meteor-main.png)
 
-<img width="1918" height="1031" alt="屏幕截图 2026-08-30 171956" src="https://github.com/user-attachments/assets/f1868a3c-7de7-4194-bf1e-88d2cc74666c" />
+![Meteor 主题 KillAura](docs/zh_cn/26.3-Meteor-killura.png)
 
-<img width="1920" height="1009" alt="2026-05-23_16 33 05" src="https://github.com/user-attachments/assets/afc0b1ee-ddd8-4688-aba6-4349d78ed9ce" />
+![Catppuccin 主题主界面](docs/zh_cn/26.3-Catppuccin-main.png)
 
-<img width="2560" height="1351" alt="Snipaste_2025-07-31_02-19-29" src="https://github.com/user-attachments/assets/af281df7-9e49-44e5-b1cb-a71de21f7ffc" />
+![Catppuccin 主题 KillAura](docs/zh_cn/26.3-Catppuccin-killura.png)
