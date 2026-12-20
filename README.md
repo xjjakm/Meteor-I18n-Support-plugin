@@ -102,9 +102,7 @@
 - SettingGroup — 通过 `NameCache.group()` 缓存原始英文名
 - Setting — 通过 `SettingAccessor.getName()` Mixin Accessor 读取 `name` 字段（未被翻译的原始英文）
 
----
-
-### 聊天命令（这里使用Fabric API）
+#### 聊天命令（这里使用Fabric API）
 **核心类：** [MeteorI18nCommand.java](src/main/java/com/yalu/addon/commands/MeteorI18nCommand.java)（在 [TranslateAddon.onInitialize](src/main/java/com/yalu/addon/TranslateAddon.java) 通过 `ClientCommandRegistrationCallback` 注册）
 
 提供 `/meteori18n` 命令，直接输入会显示帮助信息；所有输出（含前缀 `[彗星翻译]`）均从标准语言文件 `meteori18n.*` 键读取，随当前语言本地化，不经过 Meteor 聊天管线：

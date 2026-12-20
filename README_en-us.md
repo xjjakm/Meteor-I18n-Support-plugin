@@ -102,9 +102,7 @@ In addition, `TranslateAddon.onInitialize()` also calls `LanguageRefresh.applyAl
 - SettingGroup — caches the original English name via `NameCache.group()`
 - Setting — reads the `name` field via the `SettingAccessor.getName()` Mixin Accessor (the untranslated original English)
 
----
-
-### Chat Commands (via Fabric API)
+#### Chat Commands (use Fabric API)
 **Core class:** [MeteorI18nCommand.java](src/main/java/com/yalu/addon/commands/MeteorI18nCommand.java) (registered in [TranslateAddon.onInitialize](src/main/java/com/yalu/addon/TranslateAddon.java) through `ClientCommandRegistrationCallback`)
 
 Provides the `/meteori18n` command. Entering it directly shows the help message; all output (including the `[Comet Translation]` prefix) is read from the standard language file keys `meteori18n.*`, localized to the current language, and does not go through the Meteor chat pipeline:
