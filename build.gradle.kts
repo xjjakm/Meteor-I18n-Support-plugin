@@ -1,4 +1,6 @@
-﻿plugins {
+import org.gradle.external.javadoc.StandardJavadocDocletOptions
+
+plugins {
     id("net.fabricmc.fabric-loom")
 }
 
@@ -75,6 +77,7 @@ tasks {
     java {
         sourceCompatibility = JavaVersion.VERSION_25
         targetCompatibility = JavaVersion.VERSION_25
+        withSourcesJar()
     }
 
     withType<JavaCompile> {
@@ -82,5 +85,27 @@ tasks {
         options.release = 25
         options.compilerArgs.add("-Xlint:deprecation")
         options.compilerArgs.add("-Xlint:unchecked")
+    }
+
+    // Mixin 的 @reason 属于自定义 javadoc 标签，注册后再生成文档，避免 unknown tag 报错
+    withType<Javadoc> {
+        (options as StandardJavadocDocletOptions).apply {
+            encoding = "UTF-8"
+            tags("reason:a:Mixin reason")
+            // 跳过 missing 检查（大量 Mixin/实现类没有注释，避免刷屏的 no comment 警告）
+            addBooleanOption("Xdoclint:all,-missing", true)
+        }
+    }
+
+    // 将 javadoc 输出打包为 -javadoc.jar
+    register<Jar>("javadocJar") {
+        dependsOn(named("javadoc"))
+        archiveClassifier.set("javadoc")
+        from(named<Javadoc>("javadoc").map { it.destinationDir })
+    }
+
+    // 执行 build 时一并生成 javadoc jar 与 sources jar
+    named("build") {
+        dependsOn("javadocJar")
     }
 }
