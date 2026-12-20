@@ -20,7 +20,7 @@ import java.util.stream.Collectors;
 public class StringSelectSetting extends Setting<Set<String>> {
 public final Predicate<String> filter;
 private List<String> suggestions;
-public Set<String> validValues;
+public final Set<String> validValues;
 private final static List<String> groups = List.of("animal", "wateranimal", "monster", "ambient", "misc");
 
 public StringSelectSetting(String name, String description, Set<String> defaultValue, Consumer<Set<String>> onChanged, Consumer<Setting<Set<String>>> onModuleActivated, IVisible visible, Predicate<String> filter, Set<String> validValues) {
@@ -124,7 +124,7 @@ return get();
 
 public static class Builder extends SettingBuilder<Builder, Set<String>, StringSelectSetting> {
 private Predicate<String> filter;
-private Set<String> validValues = new LinkedHashSet<>();
+private final Set<String> validValues = new LinkedHashSet<>();
 
 public Builder() {
 super(new ObjectOpenHashSet<>(0));
