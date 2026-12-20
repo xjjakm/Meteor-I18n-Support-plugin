@@ -128,7 +128,7 @@ public class TranslateAddon extends MeteorAddon {
      * 在 Meteor 所有 addon 的 onInitialize 之后、Minecraft 资源管理就绪时强制刷新一次翻译。
      * 分类/标签页/Meteor 自身模块在 onInitialize 阶段可能因 resourceManager 尚未就绪
      * （CategoryMixin.onInit 等提前 return）而没有应用中文，故在此兜底，避免启动后需手动 reload。
-     * @PostInit 方法要求静态且由 ReflectInit 反射调用。
+     * {@code @PostInit} 方法要求静态且由 ReflectInit 反射调用。
      */
     @PostInit
     public static void postInit() {
@@ -155,9 +155,6 @@ public class TranslateAddon extends MeteorAddon {
         // 不再回落到 Gui.Meteor.*。
         if (isFontScreenOpen()) return guiWithKeyPrefix("font.Meteor.", text);
         if (text != null && hasAsciiLetter(text)) {
-            // 渲染路径（每帧）会在 fontScreenDepth 归零后再次把标签文本送进 gui()，
-            // 若该文本已在字体上下文里按 font.Meteor.* 处理过，就不再回落到 Gui.Meteor.*。
-            if (fontTexts.contains(text)) return text;
             // 兜底：即使标签是在字体上下文之外构建的，只要已有 font.Meteor.* 译文就优先使用。
             String fontValue = TRANSLATOR.get("font.Meteor." + TransUtil.baseFormat(text), null);
             if (fontValue != null) return fontValue;
@@ -179,9 +176,6 @@ public class TranslateAddon extends MeteorAddon {
         }
         return false;
     }
-
-    /** 已在字体上下文（FontFaceSettingScreen / fontW）中按 font.Meteor.* 处理过的原始文本。 */
-    private static final java.util.Set<String> fontTexts = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     /**
      * FontFaceSettingScreen 专用入口：键前缀 font.Meteor.（字体名、界面标题等），
@@ -274,7 +268,6 @@ public class TranslateAddon extends MeteorAddon {
 
     private static String guiWithKeyPrefix(String keyPrefix, String text) {
         if (text == null || text.isEmpty()) return text;
-        if ("font.Meteor.".equals(keyPrefix)) fontTexts.add(text);
 
         // 处理含动态数字的格式化串：数字可能变化，把数字占位后按模板查翻译，再把数字还原。
         // 例如 "(0 selected)" → 模板 "(N selected)" → 查 Gui.Meteor._n_selected 或 meteori18n.selected-template，
