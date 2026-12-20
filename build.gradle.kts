@@ -43,8 +43,8 @@ dependencies {
     implementation("net.fabricmc:fabric-loader:${property("loader_version") as String}")
     implementation("net.fabricmc.fabric-api:fabric-api:${property("fabric_api_version") as String}")
 
-    // Meteor
-    implementation("meteordevelopment:meteor-client:${property("minecraft_version") as String}-SNAPSHOT")
+    // Meteor（26.4 暂无公开快照，使用本地构建的 jar）
+    implementation(files("libs/meteor-client-26.4-local.jar"))
 
     // Catppuccin (for RichTextRenderer Mixin)
     implementation("maven.modrinth:catppuccin-theme-addon:${property("catppuccin_version") as String}")
