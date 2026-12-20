@@ -40,3 +40,7 @@ aaa-temp/
 # devcontainer
 
 .devcontainer/
+
+# local dependencies
+
+libs/
