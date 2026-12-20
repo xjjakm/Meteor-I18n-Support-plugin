@@ -27,7 +27,7 @@ import meteordevelopment.meteorclient.systems.modules.Module;
 public final class KeyBuilder {
     private KeyBuilder() {}
 
-    // --- Module ---
+    // --- 模块 ---
 
     public static String moduleName(Module module) {
         return "Module." + TransUtil.addonName(module.addon) + "." + module.name;
@@ -41,7 +41,7 @@ public final class KeyBuilder {
         return moduleName(module) + "." + TransUtil.baseFormat(NameCache.group(group)) + ".name";
     }
 
-    // --- Setting ---
+    // --- 设置 ---
 
     public static String settingName(Setting<?> setting) {
         return "Setting." + settingSource(setting) + "." + setting.name;
@@ -68,7 +68,7 @@ public final class KeyBuilder {
         return "Setting." + systemId + "." + TransUtil.baseFormat(NameCache.group(group)) + ".name";
     }
 
-    // --- Category / Tab ---
+    // --- 分类 / 标签页 ---
 
     public static String category(Category category) {
         return "Category.Meteor." + TransUtil.baseFormat(NameCache.category(category));
@@ -78,7 +78,7 @@ public final class KeyBuilder {
         return "Tab.Meteor." + TransUtil.baseFormat(NameCache.tab(tab));
     }
 
-    // --- Command ---
+    // --- 命令 ---
 
     public static String commandTitle(Command command) {
         return "Command." + TransUtil.addonName(command.getClass()) + "." + command.getName() + ".title";

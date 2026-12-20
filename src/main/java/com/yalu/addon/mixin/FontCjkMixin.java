@@ -14,10 +14,9 @@ import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;
 
 /**
-* Swap the font buffer in Meteor's Font class constructor with a CJK-capable
-* system font when running on a Chinese locale. This catches BOTH the Meteor
-* CustomTextRenderer path AND Catppuccin's RichTextRenderer path, since both
-* ultimately call new Font(buffer, height).
+* 在中文环境下，把 Meteor Font 类构造器中的字体缓冲区替换为支持中日韩字符的
+* 系统字体。这样既能覆盖 Meteor 自己的 CustomTextRenderer 路径，也能覆盖
+* Catppuccin 的 RichTextRenderer 路径，因为二者最终都会调用 new Font(buffer, height)。
 */
 @Mixin(targets = "meteordevelopment.meteorclient.renderer.text.Font", remap = false)
 public class FontCjkMixin {

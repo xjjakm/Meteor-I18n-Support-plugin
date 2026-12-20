@@ -38,7 +38,7 @@ public StringSelectScreen(GuiTheme theme, StringSelectSetting setting) {
 super(theme, setting.title);
 this.setting = setting;
 
-// Filter
+// 过滤框（搜索）
 filter = super.add(theme.textBox("")).minWidth(400).expandX().widget();
 filter.setFocused(true);
 filter.action = () -> {
@@ -135,7 +135,7 @@ strings.setExpanded(true);
 //            }
 //        };
 
-// Sort all entities
+// 对所有实体排序
 if (filterText.isEmpty()) {
 setting.validValues.forEach(stringForeach);
 } else {

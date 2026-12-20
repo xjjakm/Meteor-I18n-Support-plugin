@@ -10,13 +10,13 @@ import java.util.IdentityHashMap;
 import java.util.Map;
 
 /**
- * Snapshots original (English) names before translation mutates them.
- * Translation mutates Category#name, Tab#name and SettingGroup#name for display,
- * which would otherwise break key generation that reads these fields.
+ * 在翻译改写这些名称之前，先快照保存原始（英文）名称。
+ * 翻译为了显示会改写 Category#name、Tab#name 和 SettingGroup#name，
+ * 若不快照，后续读取这些字段生成键名时就会拿到译文。
  *
- * Uses IdentityHashMap (reference-based) instead of HashMap (hashCode-based)
- * because Category may override hashCode/equals based on the mutable name field.
- * Once a name is cached, it must never be re-computed from the translated value.
+ * 使用 IdentityHashMap（按引用）而不是 HashMap（按 hashCode），
+ * 因为 Category 可能基于可变的 name 字段重写 hashCode/equals。
+ * 名称一旦缓存，就绝不能再用译文重新计算。
  */
 public final class NameCache {
     private static final Map<Category, String> CATEGORY_ORIGINAL =
@@ -30,7 +30,7 @@ public final class NameCache {
 
     private NameCache() {}
 
-    /** Returns original category name, recording on first observation. */
+    /** 返回原始分类名，首次观察时记录。 */
     public static String category(Category category) {
         String cached = CATEGORY_ORIGINAL.get(category);
         if (cached != null) return cached;
@@ -44,7 +44,7 @@ public final class NameCache {
         return cached;
     }
 
-    /** Returns original tab name, recording on first observation. */
+    /** 返回原始标签页名，首次观察时记录。 */
     public static String tab(Tab tab) {
         String cached = TAB_ORIGINAL.get(tab);
         if (cached != null) return cached;
@@ -58,7 +58,7 @@ public final class NameCache {
         return cached;
     }
 
-    /** Returns original group name, recording on first observation. */
+    /** 返回原始分组名，首次观察时记录。 */
     public static String group(SettingGroup group) {
         String cached = GROUP_ORIGINAL.get(group);
         if (cached != null) return cached;
@@ -72,7 +72,7 @@ public final class NameCache {
         return cached;
     }
 
-    /** Returns original HUD preset title, recording on first observation. */
+    /** 返回原始 HUD 预设标题，首次观察时记录。 */
     public static String preset(HudElementInfo.Preset preset) {
         String cached = PRESET_ORIGINAL.get(preset);
         if (cached != null) return cached;

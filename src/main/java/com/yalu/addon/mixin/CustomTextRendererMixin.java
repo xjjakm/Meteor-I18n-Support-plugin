@@ -45,7 +45,7 @@ public abstract class CustomTextRendererMixin implements TextRenderer {
 
     @Inject(method = "<init>", at = @At("RETURN"))
     public void onInit(FontFace fontFace, CallbackInfo ci) throws IOException {
-// FontCjkMixin already handles CJK buffer swap at the Font level
+// 中日韩字体缓冲区的替换已由 FontCjkMixin 在 Font 层统一处理
         ByteBuffer buffer = fontFace.readToDirectByteBuffer();
         this.fonts_fix = new FontFix[5];
 

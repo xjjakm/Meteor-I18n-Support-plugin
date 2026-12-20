@@ -7,10 +7,10 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 import static com.yalu.addon.TranslateAddon.gui;
 
 /**
-* WCatppuccinLabel.set(String) bypasses WLabel.set() (doesn't call super),
-* so our WLabelMixin never sees dynamic text updates under the Catppuccin theme.
-* This mixin applies gui() (standard language file, Gui.Meteor.* key) at the
-* Catppuccin label level. 不使用通用翻译表。
+* WCatppuccinLabel.set(String) 绕过了 WLabel.set()（没有调用 super），
+* 所以在 Catppuccin 主题下 WLabelMixin 收不到动态文本更新。
+* 本 mixin 在 Catppuccin 标签层调用 gui()（标准语言文件，Gui.Meteor.* 键）。
+* 不使用通用翻译表。
 */
 @Mixin(targets = "me.pindour.catppuccin.gui.themes.catppuccin.widgets.WCatppuccinLabel", remap = false)
 public class WCatppuccinLabelMixin {

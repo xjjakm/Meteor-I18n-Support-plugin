@@ -61,7 +61,7 @@ public final class LanguageRefresh {
                         recordGroupTitle(group, TransEngine.transGroupName(module, group));
                         groupsDone++;
 
-                        // Settings
+                        // 设置
                         for (Setting<?> setting : ((SettingGroupAccessor) group).getSettings()) {
                             ((SettingAccessor) setting).setTitle(TransEngine.transSettingName(setting));
                             ((SettingAccessor) setting).setDescription(TransEngine.transSettingDes(setting));

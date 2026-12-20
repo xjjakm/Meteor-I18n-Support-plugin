@@ -12,16 +12,15 @@ public class TransUtil {
 private static final Minecraft mc = Minecraft.getInstance();
 
 /**
-* Translate a key using Minecraft's language system.
-* Falls back to en_us.json content via MC's language chain.
-* If the key is not found in any language file, extracts
-* a readable short name from the key itself as last resort.
+* 使用 Minecraft 的语言系统翻译指定键。
+* 若未命中，会通过 MC 的语言链回退到 en_us.json 的内容。
+* 如果任何语言文件中都找不到该键，则从键本身提取一个
+* 可读的短名称作为最后的兜底。
 */
 public static String trans(String key) {
 String result = Component.translatable(key).getString();
-// If translation equals the key itself, it means no translation was found
-// in any language file (including en_us). Extract a readable fallback
-// from the key rather than showing the raw key string.
+// 如果译文与键本身相同，说明任何语言文件（包括 en_us）中都没有该翻译。
+// 此时从键中提取可读的兜底名称，而不是直接显示原始键字符串。
 if (result.equals(key)) {
 return fallbackFromKey(key);
 }
@@ -39,16 +38,16 @@ return !result.equals(key);
 }
 
 /**
-* Extract a readable short name from a translation key as fallback.
-* e.g. "meteor.meteor_client.combat.auto_armor.name" → "auto_armor"
-* e.g. "meteor.hud.meteor.active_modules.description" → "active_modules"
+* 从翻译键中提取可读的短名称作为兜底。
+* 例如 "meteor.meteor_client.combat.auto_armor.name" → "auto_armor"
+* 例如 "meteor.hud.meteor.active_modules.description" → "active_modules"
 */
 private static String fallbackFromKey(String key) {
 String[] parts = key.split("\\.");
 if (parts.length >= 2) {
 String last = parts[parts.length - 1];
 String secondLast = parts[parts.length - 2];
-// Keys always end with .name or .description
+// 键总是以 .name 或 .description 结尾
 if (last.equals("name") || last.equals("description")) {
 return secondLast;
 }

@@ -8,8 +8,8 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 import static com.yalu.addon.TranslateAddon.dropdown;
 
 /**
-* Translate the selected value text rendered in the dropdown header
-* (the collapsed view showing the currently chosen option).
+* 翻译下拉框头部渲染的当前选中值文本
+* （即折叠状态下显示当前选中项的区域）。
 */
 @Mixin(value = WMeteorDropdown.class, remap = false)
 public class WMeteorDropdownHeaderMixin {

@@ -7,8 +7,8 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 import static com.yalu.addon.TranslateAddon.dropdown;
 
 /**
-* Translate enum/object values rendered inside dropdown widgets.
-* Both the collapsed value and the opened option list use WValue.toString().
+* 翻译下拉框控件内渲染的枚举/对象值。
+* 折叠显示的值与展开后的选项列表都走 WValue.toString()。
 */
 @Mixin(targets = "meteordevelopment.meteorclient.gui.themes.meteor.widgets.input.WMeteorDropdown$WValue", remap = false)
 public class WMeteorDropdownValueMixin {

@@ -18,7 +18,7 @@ import static com.yalu.addon.TranslateAddon.TRANSLATOR;
 public final class TransEngine {
     private TransEngine() {}
 
-    // --- Module ---
+    // --- 模块 ---
 
     public static String transModuleName(Module module) {
         return TRANSLATOR.Translate(KeyBuilder.moduleName(module), module.name);
@@ -33,7 +33,7 @@ public final class TransEngine {
         return TRANSLATOR.Translate(KeyBuilder.moduleGroup(module, group), original);
     }
 
-    // --- Setting ---
+    // --- 设置 ---
 
     public static String transSettingName(Setting<?> setting) {
         return TRANSLATOR.Translate(KeyBuilder.settingName(setting), setting.name);
@@ -48,7 +48,7 @@ public final class TransEngine {
         return TRANSLATOR.Translate(KeyBuilder.systemGroup(systemId, group), original);
     }
 
-    // --- Category / Tab ---
+    // --- 分类 / 标签页 ---
 
     public static String transCategoryName(Category category) {
         String original = NameCache.category(category);
@@ -60,7 +60,7 @@ public final class TransEngine {
         return TRANSLATOR.Translate(KeyBuilder.tab(tab), original);
     }
 
-    // --- Command ---
+    // --- 命令 ---
 
     public static String transCommandTitle(Command command) {
         return TRANSLATOR.Translate(KeyBuilder.commandTitle(command), Utils.nameToTitle(command.getName()));

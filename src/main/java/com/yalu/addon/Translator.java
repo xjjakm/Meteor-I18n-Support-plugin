@@ -288,8 +288,8 @@ public class Translator {
     }
 
     private List<String> getCurrentLangCodes() {
-        // Weird bug: Some users have their language set to "en_US" instead of
-        // "en_us.json" for some reason. Last seen in 1.21.
+        // 奇怪的 bug：有些用户的语言被设成 "en_US" 而不是 "en_us.json"，
+        // 最近一次出现是在 1.21。
         String configuredLanguage = LangStorage.getLanguage();
         String mainLangCode;
         if (LangStorage.LANG_AUTO.equals(configuredLanguage)) {
