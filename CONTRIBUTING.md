@@ -1,6 +1,6 @@
 # Contributing to Meteor-I18n
 
-中文版：[docs/CONTRIBUTING.md](docs/CONTRIBUTING.md)
+English | [简体中文](/docs/zh_cn/CONTRIBUTING.md) | [繁體中文](/docs/zh_tw/CONTRIBUTING.md)
 
 This document describes my expectations for pull requests and translation submissions. Maintainer review time is a limited resource — in this fork, xjjakm is the only maintainer — so PRs that do not meet these requirements may be closed without a detailed review.
 
