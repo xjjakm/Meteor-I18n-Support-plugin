@@ -19,7 +19,7 @@ import org.slf4j.Logger;
 import static com.yalu.addon.TranslateAddon.*;
 
 /**
- * 无需重启就能将所有已经 <init> 过的模块、设置、分类、Tab、命令、HUD 等字段
+ * 无需重启就能将所有已经 {@code <init>} 过的模块、设置、分类、Tab、命令、HUD 等字段
  * 按照当前语言重新翻译。由 LanguageManager.setSelected() 切换语言时调用。
  */
 public final class LanguageRefresh {
