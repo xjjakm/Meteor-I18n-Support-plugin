@@ -1,4 +1,4 @@
-# Contributing to Meteor-I18n
+# Contributing Guide
 
 English | [简体中文](/docs/zh_cn/CONTRIBUTING.md) | [繁體中文](/docs/zh_tw/CONTRIBUTING.md)
 
