@@ -15,7 +15,6 @@ repositories {
         name = "Fabric"
         url = uri("https://maven.fabricmc.net/")
         content {
-            // Fabric API 与 Fabric Loader 只从 Fabric 官方仓库下载
             includeGroup("net.fabricmc")
             includeGroup("net.fabricmc.fabric-api")
         }
@@ -50,6 +49,9 @@ dependencies {
 
     // Catppuccin (for RichTextRenderer Mixin)
     implementation("maven.modrinth:catppuccin-theme-addon:${property("catppuccin_version") as String}")
+
+    // Meteor
+    implementation("meteordevelopment:meteor-client:${property("minecraft_version") as String}-SNAPSHOT")
 }
 
 tasks {
