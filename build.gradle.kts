@@ -48,9 +48,6 @@ dependencies {
     implementation("net.fabricmc:fabric-loader:${property("loader_version") as String}")
     implementation("net.fabricmc.fabric-api:fabric-api:${property("fabric_api_version") as String}")
 
-    // Meteor（26.4 暂无公开快照，使用官方构建的 jar）
-    implementation(files("libs/meteor-client-26.4-c8e92db.jar"))
-
     // Catppuccin (for RichTextRenderer Mixin)
     implementation("maven.modrinth:catppuccin-theme-addon:${property("catppuccin_version") as String}")
 }
