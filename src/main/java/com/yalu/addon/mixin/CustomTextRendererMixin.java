@@ -159,7 +159,7 @@ public abstract class CustomTextRendererMixin implements TextRenderer {
         } else {
             if (!this.scaleOnly) {
                 this.mesh.end();
-                MeshRenderer.begin().attachments(Minecraft.getInstance().gameRenderer.mainRenderTarget()).pipeline(MeteorRenderPipelines.UI_TEXT).mesh(this.mesh).sampler("u_Texture", this.font_fix.texture.getTextureView(), this.font_fix.texture.getSampler()).end();
+                MeshRenderer.begin().attachments(Minecraft.getInstance().gameRenderer.mainRenderTarget()).pipeline(MeteorRenderPipelines.UI_TEXT).mesh(this.mesh).sampler("u_Texture", this.font_fix.texture).end();
             }
 
             this.building = false;

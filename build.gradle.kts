@@ -14,6 +14,10 @@ repositories {
     maven {
         name = "Fabric"
         url = uri("https://maven.fabricmc.net/")
+        content {
+            includeGroup("net.fabricmc")
+            includeGroup("net.fabricmc.fabric-api")
+        }
     }
 
     maven {
@@ -43,11 +47,11 @@ dependencies {
     implementation("net.fabricmc:fabric-loader:${property("loader_version") as String}")
     implementation("net.fabricmc.fabric-api:fabric-api:${property("fabric_api_version") as String}")
 
-    // Meteor
-    implementation("meteordevelopment:meteor-client:${property("minecraft_version") as String}-SNAPSHOT")
-
     // Catppuccin (for RichTextRenderer Mixin)
     implementation("maven.modrinth:catppuccin-theme-addon:${property("catppuccin_version") as String}")
+
+    // Meteor
+    implementation("meteordevelopment:meteor-client:${property("minecraft_version") as String}-SNAPSHOT")
 }
 
 tasks {

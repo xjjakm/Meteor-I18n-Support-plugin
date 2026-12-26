@@ -15,6 +15,12 @@
 
 > 本倉庫現開放接受問題回報(issues)和拉取請求(pull requests)，從本倉庫下載的mod的bug和翻譯問題請務必提交到本倉庫，因為這個分支的程式碼和yalu的差別非常大。
 
+### 26.4 開發分支
+
+本分支用於 Minecraft 26.4 / 26.4.1 適配，使用 [meteor-client 的 mc-update/c8e92db 的 Github Actions 構建](https://github.com/MeteorDevelopment/meteor-client/actions/runs/50124260040) 作為依賴。
+
+**開發中版本，不代表最終品質。**
+
 #### 這個插件為Meteor本體添加了lang語言檔案支援，使大部分文字可以進行非硬編碼更改
 #### 這個復刻添加了繁體中文(台灣)語言支援，且只支援最新版本
 ### 怎麼用？
@@ -42,13 +48,13 @@
 
 **原理：** 透過 Minecraft 的 `ResourceManager` 載入標準 JSON 語言檔案，建立 `key → 翻譯` 的 HashMap。各類 Mixin 在物件初始化時呼叫 `TRANSLATOR.Translate(key, fallbackName)` 替換欄位（如 `title`、`description`、`name`）。
 
-**覆蓋範圍（共 5283 條鍵，三份語言檔案一致）：**
+**覆蓋範圍（共 5284 條鍵，三份語言檔案一致）：**
 
 | 前綴 | 鍵數 | 覆蓋內容 |
 | ---- | ---- | -------- |
 | `Module` | 725 | 模組名、模組描述、設定分組名（含 Meteor+ / Meteor-I18n-Support） |
 | `Setting` | 3240 | 設定名與描述（含 Meteor+、HUD / Config / GUI 主題的獨立設定） |
-| `Gui` | 611 | 通用 GUI 文字、標籤、分節標題、佔位符 |
+| `Gui` | 612 | 通用 GUI 文字、標籤、分節標題、佔位符 |
 | `Dropdown` | 340 | 下拉式選單選項（Meteor 與 Catppuccin 主題） |
 | `font` | 108 | 字型選擇介面的字型名稱、字型類型與 Select 按鈕 |
 | `Command` | 86 | 43 條指令 × 標題/描述（Meteor 39 + Meteor+ 4） |
@@ -136,10 +142,10 @@ Wurst用戶端提供語言檔案I18n支援思路
 
 ### 效果圖
 
-![Meteor 主題主介面](docs/zh_tw/26.3-Meteor-main.png)
+![Meteor 主題主介面](docs/zh_tw/26.3/26.3-Meteor-main.png)
 
-![Meteor 主題 KillAura](docs/zh_tw/26.3-Meteor-killura.png)
+![Meteor 主題 KillAura](docs/zh_tw/26.3/26.3-Meteor-killura.png)
 
-![Catppuccin 主題主介面](docs/zh_tw/26.3-Catppuccin-main.png)
+![Catppuccin 主題主介面](docs/zh_tw/26.3/26.3-Catppuccin-main.png)
 
-![Catppuccin 主題 KillAura](docs/zh_tw/26.3-Catppuccin-killura.png)
+![Catppuccin 主題 KillAura](docs/zh_tw/26.3/26.3-Catppuccin-killura.png)

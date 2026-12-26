@@ -34,7 +34,7 @@
   },
   "depends": {
     "java": ">=25",
-    "minecraft": "${mc_version}",
+    "minecraft": ">=26.4",
     "meteor-client": "*",
     "fabric-api": "*"
   }
