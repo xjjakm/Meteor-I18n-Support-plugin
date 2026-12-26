@@ -669,7 +669,7 @@
   "Gui.Meteor.enchant": "附魔",
   "Gui.Meteor.enchanted_hit": "附魔攻击",
   "Gui.Meteor.end_rod": "末地烛",
-  "Gui.Meteor.entity_create_ejector_item": "entity.create.ejector_item",
+  "Gui.Meteor.entity_create_ejector_item": "弹射物品",
   "Gui.Meteor.entity_effect": "状态效果",
   "Gui.Meteor.entity_type": "实体类型",
   "Gui.Meteor.equals": "等于",

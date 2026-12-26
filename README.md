@@ -136,9 +136,9 @@ Wurst客户端提供语言文件I18n支持思路
 
 ### 效果图
 
-![Meteor 主题主界面](docs/zh_cn/26.3/26.3-Meteor-main.png)
+![Meteor 主题主界面](docs/zh_cn/26.4/26.4-Meteor-main.png)
 
-![Meteor 主题 KillAura](docs/zh_cn/26.3/26.3-Meteor-killura.png)
+![Meteor 主题 KillAura](docs/zh_cn/26.4/26.4-Meteor-killura.png)
 
 ![Catppuccin 主题主界面](docs/zh_cn/26.3/26.3-Catppuccin-main.png)
 
