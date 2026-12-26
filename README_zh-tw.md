@@ -15,12 +15,6 @@
 
 > 本倉庫現開放接受問題回報(issues)和拉取請求(pull requests)，從本倉庫下載的mod的bug和翻譯問題請務必提交到本倉庫，因為這個分支的程式碼和yalu的差別非常大。
 
-### 26.4 開發分支
-
-本分支用於 Minecraft 26.4 / 26.4.1 適配，使用 [meteor-client 的 mc-update/c8e92db 的 Github Actions 構建](https://github.com/MeteorDevelopment/meteor-client/actions/runs/50124260040) 作為依賴。
-
-**開發中版本，不代表最終品質。**
-
 #### 這個插件為Meteor本體添加了lang語言檔案支援，使大部分文字可以進行非硬編碼更改
 #### 這個復刻添加了繁體中文(台灣)語言支援，且只支援最新版本
 ### 怎麼用？

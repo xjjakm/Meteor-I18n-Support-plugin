@@ -15,12 +15,6 @@
 
 > This repository now accepts bug reports and pull requests. Please submit any bugs and translation issues for mods downloaded from this repository to this repository, because this branch's code differs greatly from yalu's.
 
-### 26.4 Development branch
-
-This branch targets Minecraft 26.4 / 26.4.1 and uses [meteor-client's mc-update/c8e92db GitHub Actions build](https://github.com/MeteorDevelopment/meteor-client/actions/runs/50124260040) as its dependency.
-
-**Work in progress; not representative of the final quality.**
-
 #### This addon adds lang language file support to the Meteor client, so most text can be changed without hardcoding it.
 #### This fork adds Traditional Chinese (Taiwan) language support, and only supports the latest version.
 ### How to use?
