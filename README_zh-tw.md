@@ -42,14 +42,15 @@
 
 **原理：** 透過 Minecraft 的 `ResourceManager` 載入標準 JSON 語言檔案，建立 `key → 翻譯` 的 HashMap。各類 Mixin 在物件初始化時呼叫 `TRANSLATOR.Translate(key, fallbackName)` 替換欄位（如 `title`、`description`、`name`）。
 
-**覆蓋範圍（共 5284 條鍵，三份語言檔案一致）：**
+**覆蓋範圍（共 5295 條鍵，三份語言檔案一致）：**
 
 | 前綴 | 鍵數 | 覆蓋內容 |
 | ---- | ---- | -------- |
 | `Module` | 725 | 模組名、模組描述、設定分組名（含 Meteor+ / Meteor-I18n-Support） |
-| `Setting` | 3240 | 設定名與描述（含 Meteor+、HUD / Config / GUI 主題的獨立設定） |
-| `Gui` | 612 | 通用 GUI 文字、標籤、分節標題、佔位符 |
+| `Setting` | 3245 | 設定名與描述（含 Meteor+、HUD / Config / GUI 主題的獨立設定） |
+| `Gui` | 489 | 通用 GUI 文字、標籤、分節標題、佔位符 |
 | `Dropdown` | 340 | 下拉式選單選項（Meteor 與 Catppuccin 主題） |
+| `Particles` | 129 | 粒子選擇介面標題與粒子名稱 |
 | `font` | 108 | 字型選擇介面的字型名稱、字型類型與 Select 按鈕 |
 | `Command` | 86 | 43 條指令 × 標題/描述（Meteor 39 + Meteor+ 4） |
 | `Button` | 58 | Meteor GUI 按鈕 |
@@ -70,6 +71,7 @@
 - HUD 預設：`hud_preset.{來源}.{元素}.{預設}.name`
 - 分類 / 分頁：`Category.Meteor.{分類}`、`Tab.Meteor.{分頁}`
 - 字型：`font.Meteor.{字型名稱}`、`font.Meteor.{regular|bold|italic|bold_italic|select}`
+- 粒子：`Particles.Meteor.{粒子id}`；粒子選擇介面標題固定為 `Particles.Meteor.Title`
 
 `{來源}` 由插件的 `addon.name` 推導（`Meteor`、`Meteor+`、`Meteor-I18n-Support` 等）；分類與分頁固定使用 `Meteor` 前綴。
 
@@ -80,6 +82,7 @@
 - Meteor GUI 按鈕：`WButton` / `WConfirmedButton` 於渲染階段翻譯（`Button.Meteor.*`，如 Save → 儲存）
 - 下拉式選單選項：Meteor 主題與 Catppuccin 主題實作均已覆蓋（`Dropdown.Meteor.*`，如 LowestDistance）
 - 字型選擇介面：標題、字型名稱與渲染路徑統一使用 `font.Meteor.*`（如 `font.Meteor.arial`、`font.Meteor.select`），上級設定頁的字型值同樣走該命名空間；字型類型下拉式選單使用 `Dropdown.Meteor.regular` 等
+- 粒子選擇介面：標題與粒子名稱統一使用 `Particles.Meteor.*`（標題為 `Particles.Meteor.Title`，粒子名稱為 `Particles.Meteor.{粒子id}`），不再落到 `Gui.Meteor.*`
 - 原版樣式注入按鈕：多人遊戲介面的 帳號/代理、斷線介面的 重新連線/自動重連、書本的 Copy/Paste（`mixinButton.Meteor.*`）
 - 插件自身訊息：命令輸出與聊天前綴（`meteori18n.*`）
 - 動態範本：含數字的文字按範本翻譯，不產生多餘鍵（如 `(N selected)`、`Reconnect (2.3)`）

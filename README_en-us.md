@@ -42,14 +42,15 @@ Translation method: Translator language file system (standard key-value)
 
 **How it works:** Standard JSON language files are loaded through Minecraft's `ResourceManager`, building a `key → translation` HashMap. Various Mixins call `TRANSLATOR.Translate(key, fallbackName)` when objects are initialized to replace fields (e.g. `title`, `description`, `name`).
 
-**Coverage (5284 keys in total, identical across the three language files):**
+**Coverage (5295 keys in total, identical across the three language files):**
 
 | Prefix | Keys | Content |
 | ---- | ---- | ------- |
 | `Module` | 725 | Module names, descriptions, setting group names (incl. Meteor+ / Meteor-I18n-Support) |
-| `Setting` | 3240 | Setting names and descriptions (incl. Meteor+, and HUD / Config / GUI theme settings) |
-| `Gui` | 612 | Generic GUI text, labels, section titles, placeholders |
+| `Setting` | 3245 | Setting names and descriptions (incl. Meteor+, and HUD / Config / GUI theme settings) |
+| `Gui` | 489 | Generic GUI text, labels, section titles, placeholders |
 | `Dropdown` | 340 | Dropdown options (Meteor and Catppuccin themes) |
+| `Particles` | 129 | Particle selection screen title and particle names |
 | `font` | 108 | Font names, font types and the Select button in the font screen |
 | `Command` | 86 | 43 commands × title/description (Meteor 39 + Meteor+ 4) |
 | `Button` | 58 | Meteor GUI buttons |
@@ -70,6 +71,7 @@ Translation method: Translator language file system (standard key-value)
 - HUD preset: `hud_preset.{source}.{element}.{preset}.name`
 - Category / Tab: `Category.Meteor.{category}`, `Tab.Meteor.{tab}`
 - Font: `font.Meteor.{font}`, `font.Meteor.{regular|bold|italic|bold_italic|select}`
+- Particle: `Particles.Meteor.{particle_id}`; the particle selection screen title is always `Particles.Meteor.Title`
 
 `{source}` is derived from the addon's `addon.name` (`Meteor`, `Meteor+`, `Meteor-I18n-Support`, etc.); categories and tabs always use the `Meteor` prefix.
 
@@ -80,6 +82,7 @@ Translation method: Translator language file system (standard key-value)
 - Meteor GUI buttons: `WButton` / `WConfirmedButton` translated at render time (`Button.Meteor.*`, e.g. Save)
 - Dropdown options: both the Meteor theme and the Catppuccin theme implementations are covered (`Dropdown.Meteor.*`, e.g. LowestDistance)
 - Font selection screen: the title, font names and render path all use `font.Meteor.*` (e.g. `font.Meteor.arial`, `font.Meteor.select`); the font value in the parent settings screen uses the same namespace, and the font-type dropdown uses `Dropdown.Meteor.regular` etc.
+- Particle selection screen: the title and particle names use `Particles.Meteor.*` (title `Particles.Meteor.Title`, names `Particles.Meteor.{particle_id}`) instead of falling back to `Gui.Meteor.*`
 - Vanilla-style injected buttons: Accounts/Proxies on the multiplayer screen, Reconnect/Auto Reconnect on the disconnect screen, Copy/Paste in books (`mixinButton.Meteor.*`)
 - Addon's own messages: command output and chat prefix (`meteori18n.*`)
 - Dynamic templates: numbered text is translated via templates without generating extra keys (e.g. `(N selected)`, `Reconnect (2.3)`)

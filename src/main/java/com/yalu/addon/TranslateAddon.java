@@ -12,6 +12,7 @@ import meteordevelopment.meteorclient.MeteorClient;
 import meteordevelopment.meteorclient.addons.GithubRepo;
 import meteordevelopment.meteorclient.addons.MeteorAddon;
 import meteordevelopment.meteorclient.gui.screens.settings.FontFaceSettingScreen;
+import meteordevelopment.meteorclient.gui.screens.settings.ParticleTypeListSettingScreen;
 import meteordevelopment.meteorclient.settings.SettingGroup;
 import meteordevelopment.meteorclient.systems.accounts.Account;
 import meteordevelopment.meteorclient.systems.accounts.Accounts;
@@ -143,6 +144,10 @@ public class TranslateAddon extends MeteorAddon {
         LOG.info("[MeteorTranslation] @PostInit LanguageRefresh.applyAll(true) OK");
     }
 
+    /** 粒子选择界面（ParticleTypeListSettingScreen）的键前缀与标题键。 */
+    private static final String PARTICLE_KEY_PREFIX = "Particles.Meteor.";
+    private static final String PARTICLE_TITLE_KEY = PARTICLE_KEY_PREFIX + "Title";
+
     /**
      * 翻译 Meteor 及其它 addon GUI 中硬编码的字面量（按钮、标签、标题等）。
      * 默认走标准语言文件系统的通用键 Gui.Meteor.{name}；
@@ -154,6 +159,9 @@ public class TranslateAddon extends MeteorAddon {
         // 字体选择界面打开期间（包括每帧渲染路径），统一用 font.Meteor.* 翻译，
         // 不再回落到 Gui.Meteor.*。
         if (isFontScreenOpen()) return guiWithKeyPrefix("font.Meteor.", text);
+        // 粒子选择界面（ParticleTypeListSettingScreen）整体走 Particles.Meteor.*，
+        // 标题固定用 Particles.Meteor.Title，界面内其它文本用 Particles.Meteor.{name}。
+        if (isParticleScreenOpen()) return particles(text);
         if (text != null && hasAsciiLetter(text)) {
             // 兜底：即使标签是在字体上下文之外构建的，只要已有 font.Meteor.* 译文就优先使用。
             String fontValue = TRANSLATOR.get("font.Meteor." + TransUtil.baseFormat(text), null);
@@ -166,6 +174,23 @@ public class TranslateAddon extends MeteorAddon {
     private static boolean isFontScreenOpen() {
         Minecraft mc = getMC();
         return mc != null && mc.gui.screen() instanceof FontFaceSettingScreen;
+    }
+
+    /** 当前是否停留在粒子选择界面（ParticleTypeListSettingScreen）。 */
+    private static boolean isParticleScreenOpen() {
+        Minecraft mc = getMC();
+        return mc != null && mc.gui.screen() instanceof ParticleTypeListSettingScreen;
+    }
+
+    /**
+     * 粒子选择界面专用入口：键前缀 Particles.Meteor.，标题 "Select Particles" 固定用
+     * Particles.Meteor.Title（而不是按 baseFormat 得到的 Particles.Meteor.select_particles）。
+     */
+    public static String particles(String text) {
+        if ("Select Particles".equals(text)) {
+            return guiWithKeyPrefix(PARTICLE_KEY_PREFIX, text, PARTICLE_TITLE_KEY);
+        }
+        return guiWithKeyPrefix(PARTICLE_KEY_PREFIX, text);
     }
 
     /** 是否包含 ASCII 字母（用于快速跳过纯中文/数字文本）。 */
@@ -267,6 +292,13 @@ public class TranslateAddon extends MeteorAddon {
     }
 
     private static String guiWithKeyPrefix(String keyPrefix, String text) {
+        return guiWithKeyPrefix(keyPrefix, text, null);
+    }
+
+    /**
+     * @param explicitKey 指定键名（如 Particles.Meteor.Title）；为 null 时按 keyPrefix + baseFormat(text) 生成。
+     */
+    private static String guiWithKeyPrefix(String keyPrefix, String text, String explicitKey) {
         if (text == null || text.isEmpty()) return text;
 
         // 处理含动态数字的格式化串：数字可能变化，把数字占位后按模板查翻译，再把数字还原。
@@ -302,7 +334,7 @@ public class TranslateAddon extends MeteorAddon {
         // 不应按 Gui.Meteor.{输入} 翻译（否则输入 "vanilla" 会因 Gui.Meteor.vanilla="原版" 变字）
         // 也不应写入 lang.json。占位提示（placeholder）走 onInitPlaceholder 的 gui() 仍正常翻译。
         if (userTypedTexts.contains(text)) return text;
-        String key = keyPrefix + TransUtil.baseFormat(text);
+        String key = explicitKey != null ? explicitKey : keyPrefix + TransUtil.baseFormat(text);
         return TRANSLATOR.recordMissing(key, text);
     }
 
